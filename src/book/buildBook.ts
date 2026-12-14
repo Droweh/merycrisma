@@ -177,21 +177,18 @@ export function buildBook(
 }
 
 /** Texto del HUD para el pliego que se está viendo. En un pliego manda la
- *  página derecha, que es la que se está leyendo; si no tiene capítulo, se
+ *  página derecha, que es la que se está leyendo; si no tiene etiqueta, se
  *  busca en el resto del pliego. */
 export function spreadLabel(book: BuiltBook, pageIndexes: readonly number[]): string {
   const right = pageIndexes[pageIndexes.length - 1];
   const rightMeta = right === undefined ? undefined : book.meta[right];
-  if (rightMeta?.chapterTitle) {
-    return `Capítulo ${romanNumeral(rightMeta.chapterNumber ?? 1)} · ${rightMeta.chapterTitle}`;
-  }
+  if (rightMeta?.label) return rightMeta.label;
   for (const index of pageIndexes) {
     const entry = book.meta[index];
     if (entry?.chapterTitle) {
       return `Capítulo ${romanNumeral(entry.chapterNumber ?? 1)} · ${entry.chapterTitle}`;
     }
   }
-  if (rightMeta?.label) return rightMeta.label;
   for (const index of pageIndexes) {
     const entry = book.meta[index];
     if (entry?.label) return entry.label;
