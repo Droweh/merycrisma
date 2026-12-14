@@ -1,0 +1,477 @@
+import type { ImagePageData, PageData, QuotePageData, TextPageData } from '../data/types';
+import {
+  drawHeart,
+  drawOrnament,
+  drawSpacedText,
+  font,
+  GOLD,
+  GOLD_LIGHT,
+  INK,
+  INK_SOFT,
+  PAGE_BOTTOM,
+  PAGE_HEIGHT,
+  PAGE_MARGIN_X,
+  PAGE_WIDTH,
+  paintPaper,
+  prepareCanvas,
+  romanNumeral,
+  WINE,
+} from './paper';
+import {
+  drawJustifiedLine,
+  fitLayout,
+  layoutParagraphs,
+  splitParagraphs,
+  wrapPlainText,
+} from './typography';
+
+export interface PagePaintingContext {
+  chapterTitle: string;
+  chapterNumber: number;
+  chapterStart: boolean;
+  firstTextOfChapter: boolean;
+  pageNumber: number;
+  totalPages: number;
+}
+
+export class PageOverflowError extends Error {}
+
+const BODY_SIZES = [38, 36, 34, 32, 30, 28] as const;
+const BODY_LINE_RATIO = 1.48;
+const PARAGRAPH_GAP = 14;
+const PARAGRAPH_INDENT = 28;
+
+function bodyText(page: PageData): string {
+  if (page.type === 'text' || page.type === 'quote') return page.content;
+  return page.caption ?? page.alt ?? '';
+}
+
+export function altForPage(page: PageData, context: PagePaintingContext): string {
+  const prefix = `${context.chapterTitle}, página ${context.pageNumber}.`;
+  if (page.type === 'image') {
+    const alt = page.alt ?? page.caption ?? 'Imagen del libro';
+    return `${prefix} ${alt}`;
+  }
+  return `${prefix} ${bodyText(page)}`;
+}
+
+function drawRunningHeader(ctx: CanvasRenderingContext2D, title: string): void {
+  const sizes = [18, 17, 16, 15, 14];
+  let chosen = { size: 14, spacing: 1.3 };
+  for (const size of sizes) {
+    ctx.font = font(size, 500);
+    const spacing = size / 6;
+    const width = [...title.toUpperCase()].reduce(
+      (sum, char) => sum + ctx.measureText(char).width + spacing,
+      -spacing,
+    );
+    chosen = { size, spacing };
+    if (width <= PAGE_WIDTH - PAGE_MARGIN_X * 2) break;
+  }
+  ctx.font = font(chosen.size, 500);
+  ctx.fillStyle = INK_SOFT;
+  drawSpacedText(ctx, title.toUpperCase(), PAGE_WIDTH / 2, 96, chosen.spacing);
+  ctx.strokeStyle = 'rgba(181, 138, 72, 0.42)';
+  ctx.lineWidth = 0.8;
+  ctx.beginPath();
+  ctx.moveTo(PAGE_MARGIN_X, 122);
+  ctx.lineTo(PAGE_WIDTH - PAGE_MARGIN_X, 122);
+  ctx.stroke();
+}
+
+function drawChapterOpening(
+  ctx: CanvasRenderingContext2D,
+  context: PagePaintingContext,
+): number {
+  ctx.fillStyle = GOLD;
+  ctx.font = font(19, 500);
+  drawSpacedText(
+    ctx,
+    `CAPÍTULO ${romanNumeral(context.chapterNumber)}`,
+    PAGE_WIDTH / 2,
+    192,
+    4.6,
+  );
+
+  const titleSizes = [56, 52, 48, 44, 40];
+  let lines: string[] = [];
+  let lineHeight = 64;
+  for (const size of titleSizes) {
+    ctx.font = font(size, 500);
+    const candidate = wrapPlainText(context.chapterTitle, 780, (text) =>
+      ctx.measureText(text).width,
+    );
+    if (candidate.length <= 3) {
+      lines = candidate;
+      lineHeight = Math.round(size * 1.12);
+      break;
+    }
+  }
+  if (lines.length === 0) {
+    ctx.font = font(40, 500);
+    lines = wrapPlainText(context.chapterTitle, 780, (text) =>
+      ctx.measureText(text).width,
+    );
+  }
+
+  ctx.fillStyle = INK;
+  ctx.textAlign = 'center';
+  let y = 268;
+  for (const line of lines) {
+    ctx.fillText(line, PAGE_WIDTH / 2, y);
+    y += lineHeight;
+  }
+  drawOrnament(ctx, PAGE_WIDTH / 2, y + 12, 180);
+  return y + 66;
+}
+
+function drawPageNumber(ctx: CanvasRenderingContext2D, pageNumber: number): void {
+  ctx.save();
+  ctx.fillStyle = 'rgba(68, 44, 36, 0.78)';
+  ctx.font = font(21, 500);
+  ctx.textAlign = 'center';
+  ctx.fillText(`${pageNumber}`, PAGE_WIDTH / 2, PAGE_HEIGHT - 88);
+  ctx.strokeStyle = 'rgba(181, 138, 72, 0.6)';
+  ctx.lineWidth = 0.8;
+  ctx.globalAlpha = 0.75;
+  ctx.beginPath();
+  ctx.moveTo(PAGE_WIDTH / 2 - 36, PAGE_HEIGHT - 95);
+  ctx.lineTo(PAGE_WIDTH / 2 - 16, PAGE_HEIGHT - 95);
+  ctx.moveTo(PAGE_WIDTH / 2 + 16, PAGE_HEIGHT - 95);
+  ctx.lineTo(PAGE_WIDTH / 2 + 36, PAGE_HEIGHT - 95);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawTextPage(
+  canvas: HTMLCanvasElement,
+  page: TextPageData,
+  context: PagePaintingContext,
+): void {
+  const ctx = prepareCanvas(canvas);
+  paintPaper(ctx);
+
+  const bodyStart = context.chapterStart
+    ? drawChapterOpening(ctx, context)
+    : (() => {
+        drawRunningHeader(ctx, context.chapterTitle);
+        return 174;
+      })();
+
+  const paragraphs = splitParagraphs(page.content);
+  if (paragraphs.length === 0) return;
+
+  const wantsDropCap =
+    context.firstTextOfChapter && /^\p{L}/u.test(paragraphs[0].charAt(0));
+  const dropCapLetter = wantsDropCap ? [...paragraphs[0]][0] : '';
+  if (wantsDropCap) {
+    const rest = [...paragraphs[0]].slice(1).join('').replace(/^\s+/, '');
+    paragraphs[0] = rest || paragraphs[0];
+  }
+
+  const availableHeight = PAGE_BOTTOM - bodyStart - 8;
+  let fitted: ReturnType<typeof fitLayout> = null;
+  let chosenLineHeight = 0;
+
+  for (const size of BODY_SIZES) {
+    const lineHeight = Math.round(size * BODY_LINE_RATIO);
+    const measure = (text: string): number => {
+      ctx.font = font(size);
+      return ctx.measureText(text).width;
+    };
+    const capFontSize = Math.round(lineHeight * 2.2);
+    ctx.font = font(capFontSize, 600);
+    const capWidth = wantsDropCap ? ctx.measureText(dropCapLetter).width : 0;
+    const layout = layoutParagraphs(paragraphs, {
+      maxWidth: PAGE_WIDTH - PAGE_MARGIN_X * 2,
+      measure,
+      lineHeight,
+      indent: PARAGRAPH_INDENT,
+      paragraphGap: PARAGRAPH_GAP,
+      dropCap: wantsDropCap
+        ? { width: capWidth, gap: 18, lines: 2 }
+        : undefined,
+    });
+    if (layout.height <= availableHeight) {
+      fitted = { layout, size };
+      chosenLineHeight = lineHeight;
+      break;
+    }
+  }
+
+  if (!fitted) {
+    throw new PageOverflowError(
+      `La página ${context.pageNumber} ("${context.chapterTitle}") tiene demasiado texto. Divídela en dos páginas dentro de book.json.`,
+    );
+  }
+
+  const { layout, size } = fitted;
+  const right = PAGE_WIDTH - PAGE_MARGIN_X;
+  let baseline = bodyStart + chosenLineHeight * 0.82;
+
+  if (wantsDropCap) {
+    const capFontSize = Math.round(chosenLineHeight * 2.2);
+    ctx.font = font(capFontSize, 600);
+    ctx.fillStyle = WINE;
+    ctx.textAlign = 'left';
+    ctx.fillText(dropCapLetter, PAGE_MARGIN_X, baseline + chosenLineHeight);
+    // Un toque de tinta clara en el interior de la capitular.
+    ctx.font = font(capFontSize - 2, 600);
+    ctx.fillStyle = 'rgba(255, 244, 222, 0.09)';
+    ctx.fillText(dropCapLetter, PAGE_MARGIN_X + 1, baseline + chosenLineHeight - 2);
+  }
+
+  ctx.textAlign = 'left';
+  for (let index = 0; index < layout.lines.length; index += 1) {
+    const line = layout.lines[index];
+    const isUnderCap = wantsDropCap && line.paragraphIndex === 0 && index < 2;
+    const x = isUnderCap
+      ? PAGE_MARGIN_X +
+        (() => {
+          const capFontSize = Math.round(chosenLineHeight * 2.2);
+          ctx.font = font(capFontSize, 600);
+          const width = ctx.measureText(dropCapLetter).width;
+          ctx.font = font(size);
+          return width + 18;
+        })()
+      : PAGE_MARGIN_X + line.indent;
+    ctx.font = font(size);
+    ctx.fillStyle = INK;
+    drawJustifiedLine(ctx, line, x, baseline, right);
+    baseline += chosenLineHeight;
+    if (line.paragraphEnd && index < layout.lines.length - 1) baseline += PARAGRAPH_GAP;
+  }
+
+  drawPageNumber(ctx, context.pageNumber);
+}
+
+function drawQuotePage(
+  canvas: HTMLCanvasElement,
+  page: QuotePageData,
+  context: PagePaintingContext,
+): void {
+  const ctx = prepareCanvas(canvas);
+  paintPaper(ctx);
+  let top = 260;
+  if (context.chapterStart) {
+    const openingEnd = drawChapterOpening(ctx, context);
+    top = Math.max(380, openingEnd + 36);
+  } else {
+    drawRunningHeader(ctx, context.chapterTitle);
+  }
+
+  // La cita se coloca ópticamente en el centro de la caja de texto.
+  const availableHeight = PAGE_BOTTOM - top - 40;
+  const sizes = [46, 43, 40, 37, 34, 31];
+  let lines: string[] = [];
+  let chosen = 31;
+  let lineHeight = 60;
+
+  for (const size of sizes) {
+    ctx.font = font(size, 400, true);
+    const candidate = wrapPlainText(page.content, 690, (text) =>
+      ctx.measureText(text).width,
+    );
+    lineHeight = Math.round(size * 1.48);
+    if (candidate.length * lineHeight <= availableHeight) {
+      lines = candidate;
+      chosen = size;
+      break;
+    }
+  }
+
+  if (lines.length === 0) {
+    throw new PageOverflowError(
+      `La cita de la página ${context.pageNumber} es demasiado larga. Divídela en dos páginas.`,
+    );
+  }
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = 'rgba(181, 138, 72, 0.55)';
+  ctx.font = font(150, 400);
+  ctx.fillText('“', PAGE_WIDTH / 2, top + 20);
+
+  ctx.font = font(chosen, 400, true);
+  ctx.fillStyle = INK;
+  let y = top + 120;
+  for (const line of lines) {
+    ctx.fillText(line, PAGE_WIDTH / 2, y);
+    y += lineHeight;
+  }
+
+  drawOrnament(ctx, PAGE_WIDTH / 2, y + 18, 120);
+  if (page.attribution) {
+    ctx.fillStyle = GOLD;
+    ctx.font = font(19, 500);
+    drawSpacedText(ctx, page.attribution.toUpperCase(), PAGE_WIDTH / 2, y + 58, 2.8);
+  }
+
+  drawPageNumber(ctx, context.pageNumber);
+}
+
+function drawImagePlaceholder(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+): void {
+  ctx.save();
+  ctx.fillStyle = 'rgba(90, 31, 43, 0.045)';
+  ctx.fillRect(x, y, width, height);
+  ctx.strokeStyle = 'rgba(90, 31, 43, 0.22)';
+  ctx.setLineDash([7, 8]);
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(x + 10, y + 10, width - 20, height - 20);
+  ctx.setLineDash([]);
+  ctx.fillStyle = INK_SOFT;
+  ctx.font = font(26, 400, true);
+  ctx.textAlign = 'center';
+  ctx.fillText('Imagen no disponible', x + width / 2, y + height / 2);
+  ctx.font = font(18, 500);
+  ctx.fillStyle = GOLD;
+  drawSpacedText(
+    ctx,
+    'REVISA LA RUTA EN BOOK.JSON',
+    x + width / 2,
+    y + height / 2 + 38,
+    1.8,
+  );
+  ctx.restore();
+}
+
+function drawImagePage(
+  canvas: HTMLCanvasElement,
+  page: ImagePageData,
+  context: PagePaintingContext,
+  image: HTMLImageElement | null,
+): void {
+  const ctx = prepareCanvas(canvas);
+  paintPaper(ctx);
+  let top = 210;
+  if (context.chapterStart) {
+    const openingEnd = drawChapterOpening(ctx, context);
+    top = Math.max(372, openingEnd + 24);
+  } else {
+    drawRunningHeader(ctx, context.chapterTitle);
+  }
+
+  const maxFrameWidth = 760;
+  const maxFrameHeight = Math.min(860, PAGE_BOTTOM - top - 130);
+  const padding = 16;
+
+  let frameWidth = maxFrameWidth;
+  let frameHeight = maxFrameHeight;
+  if (image && image.naturalWidth > 0 && image.naturalHeight > 0) {
+    const scale = Math.min(
+      maxFrameWidth / image.naturalWidth,
+      maxFrameHeight / image.naturalHeight,
+    );
+    frameWidth = image.naturalWidth * scale;
+    frameHeight = image.naturalHeight * scale;
+  }
+  const x = (PAGE_WIDTH - frameWidth) / 2;
+  const y = top + Math.max(0, (maxFrameHeight - frameHeight) / 2);
+
+  ctx.save();
+  ctx.shadowColor = 'rgba(50, 26, 20, 0.22)';
+  ctx.shadowBlur = 24;
+  ctx.shadowOffsetY = 10;
+  ctx.fillStyle = '#fffaf0';
+  ctx.fillRect(x - padding, y - padding, frameWidth + padding * 2, frameHeight + padding * 2);
+  ctx.restore();
+  ctx.strokeStyle = 'rgba(181, 138, 72, 0.75)';
+  ctx.lineWidth = 1.4;
+  ctx.strokeRect(
+    x - padding + 7,
+    y - padding + 7,
+    frameWidth + padding * 2 - 14,
+    frameHeight + padding * 2 - 14,
+  );
+
+  if (image) {
+    ctx.drawImage(image, x, y, frameWidth, frameHeight);
+  } else {
+    drawImagePlaceholder(ctx, x, y, frameWidth, frameHeight);
+  }
+
+  if (page.caption) {
+    ctx.fillStyle = INK_SOFT;
+    ctx.font = font(27, 400, true);
+    const captionY = y + frameHeight + padding + 56;
+    let lines = wrapPlainText(page.caption, 700, (text) =>
+      ctx.measureText(text).width,
+    );
+    if (lines.length > 2) {
+      ctx.font = font(24, 400, true);
+      lines = wrapPlainText(page.caption, 700, (text) =>
+        ctx.measureText(text).width,
+      );
+    }
+    ctx.textAlign = 'center';
+    lines.slice(0, 3).forEach((line, index) => {
+      ctx.fillText(line, PAGE_WIDTH / 2, captionY + index * 36);
+    });
+    drawOrnament(ctx, PAGE_WIDTH / 2, captionY + Math.min(lines.length, 3) * 36 + 4, 90);
+  }
+
+  drawPageNumber(ctx, context.pageNumber);
+}
+
+export function paintContentPage(
+  canvas: HTMLCanvasElement,
+  page: PageData,
+  context: PagePaintingContext,
+  image: HTMLImageElement | null,
+): void {
+  switch (page.type) {
+    case 'text':
+      drawTextPage(canvas, page, context);
+      break;
+    case 'quote':
+      drawQuotePage(canvas, page, context);
+      break;
+    case 'image':
+      drawImagePage(canvas, page, context, image);
+      break;
+    default: {
+      const exhaustive: never = page;
+      throw new Error(`Tipo de página desconocido: ${String(exhaustive)}`);
+    }
+  }
+}
+
+/** Pequeña página de cierre, sin numeración. */
+export function paintClosingPage(canvas: HTMLCanvasElement, signature?: string): void {
+  const ctx = prepareCanvas(canvas);
+  paintPaper(ctx);
+  drawOrnament(ctx, PAGE_WIDTH / 2, PAGE_HEIGHT / 2 - 30, 180);
+  ctx.textAlign = 'center';
+  ctx.fillStyle = INK_SOFT;
+  ctx.font = font(30, 400, true);
+  ctx.fillText('Gracias por leer hasta aquí.', PAGE_WIDTH / 2, PAGE_HEIGHT / 2 + 42);
+  if (signature) {
+    ctx.fillStyle = GOLD;
+    ctx.font = font(20, 500);
+    const lines = signature.split(/\n+/).filter(Boolean);
+    lines.forEach((line, index) => {
+      drawSpacedText(
+        ctx,
+        line.toUpperCase(),
+        PAGE_WIDTH / 2,
+        PAGE_HEIGHT / 2 + 108 + index * 28,
+        2,
+      );
+    });
+  }
+  drawHeart(ctx, PAGE_WIDTH / 2, PAGE_HEIGHT / 2 + 208, 22, 0.65);
+}
+
+export function paintBlankPage(canvas: HTMLCanvasElement): void {
+  const ctx = prepareCanvas(canvas);
+  paintPaper(ctx);
+  ctx.fillStyle = 'rgba(181, 138, 72, 0.4)';
+  drawOrnament(ctx, PAGE_WIDTH / 2, PAGE_HEIGHT / 2, 70);
+}
+
+export { GOLD_LIGHT, WINE };
