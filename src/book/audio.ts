@@ -37,6 +37,7 @@ async function ensureAudio(): Promise<void> {
       });
       turn = new mod.Howl({
         src: [assetUrl('/audio/page-turn.mp3')],
+        sprite: { turn: [0, 1000] },
         volume: TURN_VOLUME,
         preload: true,
         onloaderror: () => console.warn('No se encontró el sonido de la página.'),
@@ -79,7 +80,7 @@ export function playPageTurn(): void {
     startAmbient();
     if (turn) {
       turn.stop();
-      turn.play();
+      turn.play('turn');
     }
   });
 }

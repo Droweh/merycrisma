@@ -115,7 +115,7 @@ function ambient() {
 }
 
 function pageTurn() {
-  const seconds = 1.45;
+  const seconds = 1;
   const count = Math.floor(SR * seconds);
   const left = new Float32Array(count);
   const right = new Float32Array(count);
