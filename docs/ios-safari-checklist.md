@@ -28,7 +28,7 @@ Anota al empezar: modelo, versión de iOS/Safari, si es HTTPS y si el dispositiv
 - [ ] **Silenciar sonido** corta la música y guarda el estado; recargar la página, elegir POV y confirmar que el HUD muestra **Activar sonido** y no suena música al abrir.
 - [ ] Reactivar el sonido lo reanuda sin fallos.
 - [ ] Con el interruptor de silencio del iPhone activado, el audio se comporta como espere iOS (puede silenciarse) sin bloquear la lectura ni el paso de páginas.
-- [ ] Pasar página produce el roce de papel una sola vez por giro, sin solaparse ni cortarse; con el sonido silenciado no suena.
+- [ ] Pasar página produce un único roce de papel de 0,20 s por giro, sin solaparse ni cortarse; con el sonido silenciado no suena.
 - [ ] Bloquear el iPhone o cambiar de app y volver: la música no se queda sonando indefinidamente de fondo; al volver no hay errores ni bloqueo. Si la música no se reanuda sola, un gesto posterior (pasar página o tocar sonido) debe recuperar la lectura con normalidad.
 - [ ] Una llamada o interrupción de otra app no deja el audio colgado; después se puede seguir pasando páginas y silenciar/activar.
 
@@ -37,8 +37,8 @@ Anota al empezar: modelo, versión de iOS/Safari, si es HTTPS y si el dispositiv
 - [ ] En vertical y horizontal, la pantalla de POV y la portada respetan notch/Dynamic Island y la barra inferior: texto y botones no quedan tapados por el home indicator ni por la barra de Safari.
 - [ ] **Comenzar a leer** y deslizar hacia abajo sobre la portada abren el libro; la portada no desaparece antes de tiempo ni queda scroll pendiente.
 - [ ] Al abrir, el HUD superior e inferior está dentro de la zona segura; título, etiqueta de página, porcentaje y botones Anterior/Siguiente no se solapan con la barra de Safari.
-- [ ] En la portadilla **Parte II** y en todos los capítulos de esa parte (hasta `Interludio 2`) el HUD se tiñe de verde; en la Parte I, tapas, guardas, dedicatoria y cierre vuelve a vino/dorado. Las páginas interiores mantienen el papel crema.
-- [ ] El HUD verde mantiene contraste legible en título, etiqueta, porcentaje y botones; con **Reducir movimiento** el cambio de color es inmediato, sin transición.
+- [ ] En la portadilla **Parte II** y en todos los capítulos de esa parte (hasta `Interludio 2`) el HUD, el fondo de la escena y el marco/tapa del libro se tiñen de verde; en la Parte I, tapas, guardas, dedicatoria y cierre vuelven a vino/dorado. Las páginas interiores mantienen el papel crema.
+- [ ] El HUD verde, el fondo y la tapa mantienen contraste legible en título, etiqueta, porcentaje y botones; con **Reducir movimiento** el cambio de color es inmediato, sin transición.
 - [ ] Rotar vertical ↔ horizontal en la portada y durante la lectura: el libro se recoloca (página suelta o pliego según el ancho del visor), no hay scroll horizontal, no se cortan botones ni queda una página en blanco; al volver a vertical todo sigue centrado.
 - [ ] Con el texto grande de iOS activado, títulos y etiquetas del HUD siguen siendo legibles y no desbordan la pantalla.
 
@@ -57,7 +57,7 @@ Anota al empezar: modelo, versión de iOS/Safari, si es HTTPS y si el dispositiv
 
 ## 5. Movimiento reducido y accesibilidad
 
-- [ ] Ajustes → Accesibilidad → Movimiento → **Reducir movimiento** activado; recargar: la elección de POV no anima su entrada, el HUD no hace fade y el cambio de color del HUD no tiene transición, el libro no monta giro 3D ni overlay plano y la dedicatoria/cierre aparecen completos.
+- [ ] Ajustes → Accesibilidad → Movimiento → **Reducir movimiento** activado; recargar: la elección de POV no anima su entrada, el HUD no hace fade y el cambio de color del HUD, del fondo y de la tapa no tiene transición, el libro no monta giro 3D ni overlay plano y la dedicatoria/cierre aparecen completos.
 - [ ] Con movimiento reducido se puede navegar igualmente con botones, toques y deslizamientos; no queda ninguna página bloqueada.
 - [ ] VoiceOver: los botones de POV y **Comenzar a leer** tienen nombre claro; el HUD anuncia etiqueta de página/capítulo y botones; las páginas tienen descripción; el foco visible aparece al abrir y al tabular.
 - [ ] Los botones táctiles miden al menos 44 pt y se pulsan cómodamente con el pulgar; el contraste del texto sobre el fondo oscuro es legible.
@@ -76,12 +76,12 @@ Anota al empezar: modelo, versión de iOS/Safari, si es HTTPS y si el dispositiv
 
 ## Qué cubre la automatización
 
-- `npm test`: validación de las dos historias y sus dos partes, Markdown, maquetación, tipografía, HUD vino/verde, comprobaciones estáticas iOS (`100vh`/`100dvh`, `viewport-fit=cover`, `safe-area-inset-*`, `-webkit-text-size-adjust`), existencia de imágenes y presupuesto de memoria de canvas.
+- `npm test`: validación de las dos historias y sus dos partes, Markdown, maquetación, tipografía, HUD vino/verde, aspecto verde del folio (tapa y escritorio), comprobaciones estáticas iOS (`100vh`/`100dvh`, `viewport-fit=cover`, `safe-area-inset-*`, `-webkit-text-size-adjust`), existencia de imágenes y presupuesto de memoria de canvas.
 - `npm run test:budgets` (tras `npm run build`): tamaños de `dist/` (JS/CSS inicial gzip, chunk diferido de `postext-folio`, Howler, WASM de HarfBuzz, fuentes, ambos audios ambientales, sonido de página e imágenes).
 - `npm run test:e2e` (Playwright):
   - `smoke.spec.ts`: POV → carga → apertura, marcas de rendimiento, fuentes, audio antes/después del primer gesto, paso siguiente/anterior, persistencia de silencio, sin desbordamiento horizontal, objetivos táctiles ≥44 px, página suelta vs pliego, navegación por teclado hasta ilustración inicial y cierre. En WebKit usa el giro WebGL por defecto; en Chromium fuerza el giro plano 2D porque el WebGL por software de un Chromium headless sin GPU no es representativo y tarda segundos por fotograma.
   - `compat.spec.ts`: WebKit/Chromium en proyectos iPhone, iPhone SE, iPad, Pixel y escritorio; giro plano sin WebGL2 y limpieza tras giros rápidos, `prefers-reduced-motion`, toque/deslizamiento en el fallback sin WebGL, y `viewport-fit=cover`/zonas seguras/estilos iOS.
-  - `parts.spec.ts` (chromium-desktop y webkit-iphone): con movimiento reducido recorre la Parte II en ambos POV, comprueba portadilla en recto, HUD verde, petición/reproducción del audio verde, vuelta al vino al retroceder y en el cierre.
+  - `parts.spec.ts` (chromium-desktop y webkit-iphone): con movimiento reducido recorre la Parte II en ambos POV, comprueba portadilla en recto, HUD y fondo verdes, petición/reproducción del audio verde, vuelta al vino al retroceder y en el cierre.
   - `performance.spec.ts` (Chromium escritorio y Pixel): CPU 4× y red lenta con CDP; usa el giro WebGL por defecto y mide `book:pov-chosen`→`book:ready`, peticiones, tareas largas y huecos entre frames al abrir/girar con umbrales holgados para CI sin GPU. No mide FPS reales de un iPhone.
   - En GitHub Actions el E2E corre en paralelo y no bloquea la publicación: el `deploy` depende de tests, build y presupuestos, porque la suite completa puede agotar el runner. Revísalo igualmente en local antes de tocar el libro.
 - En WebKit de Playwright las peticiones de medios no siempre aparecen en `page.on('request')`; por eso el smoke comprueba el intento de reproducción con un probe además de las peticiones de red en Chromium. El audio real, el interruptor de silencio y la suspensión en segundo plano se verifican solo en esta checklist.

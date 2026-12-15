@@ -135,7 +135,8 @@ const GREEN_AMBIENT = {
 };
 
 function pageTurn() {
-  const seconds = 1;
+  // Una sola pasada de 0,20 s: el sprite de `audio.ts` corta en ese punto.
+  const seconds = 0.2;
   const count = Math.floor(SR * seconds);
   const left = new Float32Array(count);
   const right = new Float32Array(count);

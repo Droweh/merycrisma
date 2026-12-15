@@ -57,6 +57,14 @@ test.describe('Parte II', () => {
     await expect(page.locator('.hud-bottom')).toHaveAttribute('data-hud', 'verde');
     await expect(page.locator('.hud-top')).toHaveClass(/hud-verde/);
     await expect(page.locator('.hud-bottom')).toHaveClass(/hud-verde/);
+    await expect(page.locator('body')).toHaveClass(/is-parte-verde/);
+
+    const scene = await page.evaluate(() => {
+      const layer = getComputedStyle(document.body, '::before');
+      return { opacity: layer.opacity, background: layer.backgroundImage };
+    });
+    expect(scene.opacity).toBe('1');
+    expect(scene.background).toContain('18, 53, 31');
 
     const colors = await page.evaluate(() => {
       const top = document.querySelector('.hud-top')!;
@@ -86,6 +94,7 @@ test.describe('Parte II', () => {
     await waitForSpreadChange(page, beforePrev);
     await expect(page.locator('.hud-top')).toHaveAttribute('data-hud', 'vino');
     await expect(page.locator('.hud-bottom')).toHaveAttribute('data-hud', 'vino');
+    await expect(page.locator('body')).not.toHaveClass(/is-parte-verde/);
 
     const beforeEnd = labelsKey(await spreadLabels(page));
     await page.keyboard.press('End');

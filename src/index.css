@@ -39,6 +39,29 @@ body.is-loading {
   overflow: hidden;
 }
 
+/* La Parte II vira la escena al verde del HUD; los degradados no
+   transicionan, así que el cambio se funde en una capa sobre el vino. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(ellipse at 50% 42%, #12351f 0%, #0a2416 46%, #04120b 100%);
+  transition: opacity 600ms ease;
+}
+
+body.is-parte-verde::before {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before {
+    transition: none;
+  }
+}
+
 /* Safari anterior a 15.4 no entiende dvh: primero vh y luego dvh. */
 .min-h-viewport {
   min-height: 100vh;

@@ -24,7 +24,7 @@ Hecho con React 18, Vite, TypeScript, Three.js y la librería [postext-folio](ht
 - También puedes usar los botones del HUD, las flechas del teclado, `PageUp`/`PageDown`, `Home` y `End`.
 - `M` silencia o activa el sonido. El estado se recuerda entre visitas.
 - La música ambiental empieza tras el primer gesto (los navegadores no permiten audio automático).
-- Al entrar en la **Parte II** aparece su portadilla en papel crema, el HUD se tiñe de verde y la música cambia con un fundido; al volver a la Parte I o llegar al cierre recupera el vino y la música original.
+- Al entrar en la **Parte II** aparece su portadilla en papel crema, el HUD, el fondo de la escena y el marco del libro se tiñen de verde, y la música cambia con un fundido; al volver a la Parte I, a las tapas o al cierre recuperan el vino, el fondo original y la música de vino.
 
 ## Personalizarlo
 
@@ -79,7 +79,7 @@ Este es un párrafo. Una línea en blanco separa párrafos.
 Reglas:
 
 - Una línea que empieza por `#` abre un capítulo. El número de capítulo lo pone la app; escribe solo el título (`# El comienzo`, no `# Capítulo I`).
-- Una línea que empieza por `##` abre una parte (`## Parte II`): añade una portadilla en página recto y asigna los capítulos siguientes a esa parte hasta el próximo `##`. La portadilla y toda su parte tiñen el HUD de verde y cambian la música.
+- Una línea que empieza por `##` abre una parte (`## Parte II`): añade una portadilla en página recto y asigna los capítulos siguientes a esa parte hasta el próximo `##`. La portadilla y toda su parte tiñen de verde el HUD, el fondo de la escena y el marco del libro, y cambian la música.
 - Una línea con `---` separa páginas dentro del capítulo.
 - Una línea en blanco separa párrafos.
 - Una página que solo tenga líneas con `>` será una cita. La última línea `> — Firma` es la atribución.
@@ -108,15 +108,15 @@ Sustituye estos tres archivos manteniendo el nombre:
 
 - `ambient.mp3`: música de fondo en bucle para la Parte I y el cierre.
 - `ambient-verde.mp3`: música de la Parte II, con el mismo pulso y volumen.
-- `page-turn.mp3`: sonido corto al pasar página.
+- `page-turn.mp3`: roce de papel de 0,20 s al pasar página.
 
-La app incluye una ambientación y un roce de papel originales, generados con `npm run generate:audio`; puedes reemplazarlos por una canción que signifique algo para vosotros. La música hace un fundido cruzado entre `ambient.mp3` y `ambient-verde.mp3` al entrar o salir de la Parte II. Los volúmenes están en `src/book/audio.ts` (ambiente a `0.2`, página a `0.4`).
+La app incluye una ambientación y un roce de papel originales, generados con `npm run generate:audio`; puedes reemplazarlos por una canción que signifique algo para vosotros. La música hace un fundido cruzado entre `ambient.mp3` y `ambient-verde.mp3` al entrar o salir de la Parte II. El roce de página se reproduce una sola vez por giro y dura 0,20 s (sprite en `src/book/audio.ts`). Los volúmenes están en `src/book/audio.ts` (ambiente a `0.2`, página a `0.4`).
 
 ### 5. Los colores y la tapa
 
-- La paleta, el HUD, la pantalla de elección y las animaciones están en `src/index.css` y `tailwind.config.js`.
+- La paleta, el HUD vino/verde, la capa verde de la escena y las animaciones están en `src/index.css` y `tailwind.config.js`.
 - La tapa, el lomo, las guardas y la dedicatoria se pintan en `src/book/paintMatter.ts`.
-- El aspecto del libro 3D (cuero, papel, luz, inclinación) está en `src/book/folio.ts`.
+- El aspecto del libro 3D (cuero, papel, luz, inclinación y el verde de la Parte II) está en `src/book/folio.ts`.
 
 No hay texturas externas obligatorias: la tapa y el papel se dibujan en canvas al cargar.
 
@@ -133,7 +133,7 @@ Otros comandos:
 
 ```bash
 npm run typecheck        # TypeScript estricto
-npm test                 # Vitest: validación, Markdown, maquetación, partes, HUD, tipografía, iOS estático y memoria de canvas
+npm test                 # Vitest: validación, Markdown, maquetación, partes, HUD, aspecto del folio, tipografía, iOS estático y memoria de canvas
 npm run build            # build de producción en dist/ (incluye typecheck)
 npm run preview          # sirve dist/ en local
 npm run test:budgets     # requiere build previo; valida tamaños de dist/
@@ -148,7 +148,7 @@ npx playwright test --project=webkit-iphone
 npx playwright test --project=chromium-desktop tests/e2e/performance.spec.ts
 ```
 
-Las pruebas E2E están en `tests/e2e/`: humo (flujo completo, audio, silencio persistente, teclado, layout), compatibilidad (sin WebGL2, movimiento reducido, toque/deslizamiento, zonas seguras), partes (portadilla, HUD verde, vuelta al vino y POV mujer) y rendimiento en Chromium (CPU 4× y red lenta con marcas `book:*`, peticiones, tareas largas y frames). Los tests funcionales de Chromium usan el giro plano 2D porque el WebGL por software de un Chromium headless sin GPU tarda segundos por fotograma; el flujo WebGL se cubre en los proyectos WebKit y en `performance.spec.ts`. Los umbrales de rendimiento son holgados a propósito para no ser frágiles en CI sin GPU; detectan bloqueos o regresiones grandes, no miden FPS de un dispositivo real. El workflow de GitHub Actions publica en Pages tras pasar tests, build y presupuestos; el E2E corre en paralelo como comprobación no bloqueante porque la suite completa puede agotar el runner de GitHub.
+Las pruebas E2E están en `tests/e2e/`: humo (flujo completo, audio, silencio persistente, teclado, layout), compatibilidad (sin WebGL2, movimiento reducido, toque/deslizamiento, zonas seguras), partes (portadilla, HUD y fondo verdes, vuelta al vino y POV mujer) y rendimiento en Chromium (CPU 4× y red lenta con marcas `book:*`, peticiones, tareas largas y frames). Los tests funcionales de Chromium usan el giro plano 2D porque el WebGL por software de un Chromium headless sin GPU tarda segundos por fotograma; el flujo WebGL se cubre en los proyectos WebKit y en `performance.spec.ts`. Los umbrales de rendimiento son holgados a propósito para no ser frágiles en CI sin GPU; detectan bloqueos o regresiones grandes, no miden FPS de un dispositivo real. El workflow de GitHub Actions publica en Pages tras pasar tests, build y presupuestos; el E2E corre en paralelo como comprobación no bloqueante porque la suite completa puede agotar el runner de GitHub.
 
 Playwright WebKit aproxima Safari, pero no sustituye a un iPhone: audio, WebGL real, interruptor de silencio, barra de Safari y rotación se comprueban a mano con [docs/ios-safari-checklist.md](docs/ios-safari-checklist.md).
 

@@ -14,7 +14,16 @@ export interface ViewerCallbacks {
   onLayout: () => void;
 }
 
-export function folioAppearance(book: BuiltBook, shadows: boolean): FolioAppearance {
+const COVER_VINO = '#4a1620';
+const COVER_GREEN = '#1c4a2e';
+const SURFACE_GREEN = '#0d2b1b';
+
+/** La Parte II vira el marco del libro y el escritorio al verde del HUD. */
+export function folioAppearance(
+  book: BuiltBook,
+  shadows: boolean,
+  green = false,
+): FolioAppearance {
   return {
     pageWidthMm: 150,
     covers: { front: true, back: true },
@@ -36,9 +45,11 @@ export function folioAppearance(book: BuiltBook, shadows: boolean): FolioAppeara
         type: 'hardcover',
         cover: 'pages',
         coverMaterial: 'leather',
-        coverColor: { hex: '#4a1620', model: 'hex' },
+        coverColor: { hex: green ? COVER_GREEN : COVER_VINO, model: 'hex' },
       },
-      surface: { type: 'walnut' },
+      surface: green
+        ? { type: 'plain', color: { hex: SURFACE_GREEN, model: 'hex' } }
+        : { type: 'walnut' },
       lighting: {
         environment: 'lamp',
         intensity: 1.06,

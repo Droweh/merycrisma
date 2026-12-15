@@ -106,7 +106,9 @@ async function ensureAudio(): Promise<void> {
       };
       turn = new mod.Howl({
         src: [assetUrl('/audio/page-turn.mp3')],
-        sprite: { turn: [0, 1000] },
+        // El codificador MP3 añade ~25 ms de silencio; el sprite arranca ahí
+        // para que el roce dure 200 ms exactos y termine en silencio.
+        sprite: { turn: [25, 200] },
         volume: TURN_VOLUME,
         preload: true,
         onloaderror: () => console.warn('No se encontró el sonido de la página.'),

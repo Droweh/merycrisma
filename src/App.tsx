@@ -87,6 +87,8 @@ export default function App() {
   const dedicationAnimRef = useRef<number | null>(null);
   const closingAnimRef = useRef<number | null>(null);
   const introTimerRef = useRef<number | null>(null);
+  const shadowsRef = useRef(true);
+  const greenRef = useRef(false);
 
   const [bootstrap] = useState(readBootstrap);
   const [built, setBuilt] = useState<BuiltBook | null>(null);
@@ -222,6 +224,19 @@ export default function App() {
   useEffect(() => {
     setAmbientPart(part !== undefined);
   }, [part]);
+
+  // El fondo, el escritorio del visor y el marco del libro viran al verde de
+  // la Parte II, y vuelven al vino en tapas, dedicatoria y cierre.
+  useEffect(() => {
+    const green = part !== undefined;
+    greenRef.current = green;
+    document.body.classList.toggle('is-parte-verde', green);
+    const viewer = viewerRef.current;
+    if (viewer && built) {
+      viewer.setAppearance(folioAppearance(built, shadowsRef.current, green));
+    }
+    return () => document.body.classList.remove('is-parte-verde');
+  }, [part, built]);
 
   // La ficha y las fuentes están listas mientras el lector elige su mirada.
   useEffect(() => {
@@ -498,9 +513,10 @@ export default function App() {
       }
       const fps = frames / (elapsed / 1000);
       if (frames > 12 && fps < 30) {
+        shadowsRef.current = false;
         const viewer = viewerRef.current;
         if (viewer) {
-          viewer.setAppearance(folioAppearance(built, false));
+          viewer.setAppearance(folioAppearance(built, false, greenRef.current));
           console.info(`Sombras desactivadas: ${fps.toFixed(1)} FPS en este dispositivo.`);
         }
       }
