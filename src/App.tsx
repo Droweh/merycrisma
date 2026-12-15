@@ -3,7 +3,9 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import type { FolioState, FolioViewer } from 'postext-folio';
 import bookJson from './data/book.json';
-import { parseBookData } from './data/validate';
+import type { BookMeta } from './data/types';
+import { parseBookMeta } from './data/validate';
+import { buildStory, type PovId } from './data/stories';
 import {
   isMobileViewport,
   loadFonts,
@@ -18,6 +20,8 @@ import { Intro } from './components/Intro';
 import { Hud } from './components/Hud';
 import { Loader } from './components/Loader';
 import { ErrorScreen } from './components/ErrorScreen';
+import { PovChoice } from './components/PovChoice';
+import { TurnFx } from './components/TurnFx';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -38,7 +42,21 @@ function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-type Phase = 'loading' | 'ready' | 'error';
+interface Bootstrap {
+  meta: BookMeta | null;
+  error: string;
+}
+
+function readBootstrap(): Bootstrap {
+  try {
+    return { meta: parseBookMeta(bookJson), error: '' };
+  } catch (error) {
+    return { meta: null, error: messageOf(error) };
+  }
+}
+
+type Phase = 'choose' | 'loading' | 'ready' | 'error';
+type TurnFxState = { id: number; forward: boolean };
 
 export default function App() {
   const hostRef = useRef<HTMLDivElement>(null);
@@ -52,15 +70,19 @@ export default function App() {
   const dedicationAnimRef = useRef<number | null>(null);
   const closingAnimRef = useRef<number | null>(null);
   const introTimerRef = useRef<number | null>(null);
+  const turnSequenceRef = useRef(0);
 
+  const [bootstrap] = useState(readBootstrap);
   const [built, setBuilt] = useState<BuiltBook | null>(null);
-  const [phase, setPhase] = useState<Phase>('loading');
+  const [phase, setPhase] = useState<Phase>(bootstrap.meta ? 'choose' : 'error');
+  const [pov, setPov] = useState<PovId | null>(null);
   const [progress, setProgress] = useState(4);
   const [view, setView] = useState<FolioState>({ spread: 0, pages: [] });
+  const [turnFx, setTurnFx] = useState<TurnFxState | null>(null);
   const [opened, setOpened] = useState(false);
   const [introGone, setIntroGone] = useState(false);
   const [loaderGone, setLoaderGone] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState(bootstrap.error);
   const [muted, setMuted] = useState(readMuted);
   const [singlePage, setSinglePage] = useState(false);
   const mutedRef = useRef(muted);
@@ -139,7 +161,15 @@ export default function App() {
     (next: FolioState) => {
       const previous = lastTargetRef.current;
       setView(next);
-      if (previous !== null && previous !== next.spread) playPageTurn();
+      if (previous !== null && previous !== next.spread) {
+        playPageTurn();
+        // La apertura de la tapa ya tiene su propia animación; el acento
+        // empieza con el primer pase de página de verdad.
+        if (previous > 0) {
+          turnSequenceRef.current += 1;
+          setTurnFx({ id: turnSequenceRef.current, forward: next.spread > previous });
+        }
+      }
       lastTargetRef.current = next.spread;
 
       if (!openedRef.current) markOpened(false);
@@ -165,6 +195,13 @@ export default function App() {
     markOpened(true);
   }, [markOpened]);
 
+  const choosePov = useCallback((next: PovId) => {
+    setPov(next);
+    setProgress(4);
+    setLoaderGone(false);
+    setPhase('loading');
+  }, []);
+
   const toggleMute = useCallback(() => {
     const next = !mutedRef.current;
     mutedRef.current = next;
@@ -177,8 +214,16 @@ export default function App() {
     }
   }, []);
 
-  // Carga de datos, fuentes, imágenes y maquetación.
+  // La ficha y las fuentes están listas mientras el lector elige su mirada.
   useEffect(() => {
+    if (bootstrap.meta) document.title = bootstrap.meta.title;
+    void loadFonts();
+  }, [bootstrap.meta]);
+
+  // Carga la historia elegida, sus imágenes y la maqueta.
+  useEffect(() => {
+    if (!pov || !bootstrap.meta) return;
+    const meta = bootstrap.meta;
     let cancelled = false;
     const advance = (value: number): void => {
       setProgress((current) => Math.max(current, Math.min(99, value)));
@@ -186,7 +231,7 @@ export default function App() {
 
     const run = async (): Promise<void> => {
       try {
-        const data = parseBookData(bookJson);
+        const data = buildStory(meta, pov);
         document.title = data.title;
         advance(16);
         await loadFonts();
@@ -221,7 +266,7 @@ export default function App() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [pov, bootstrap.meta]);
 
   // Crea el libro 3D cuando las páginas ya están pintadas.
   useEffect(() => {
@@ -299,9 +344,9 @@ export default function App() {
     return () => window.clearTimeout(timer);
   }, [phase]);
 
-  // Bloqueo del scroll mientras se lee y durante la carga.
+  // Bloqueo del scroll mientras se elige la mirada, se carga y se lee.
   useEffect(() => {
-    document.body.classList.toggle('is-loading', phase === 'loading');
+    document.body.classList.toggle('is-loading', phase === 'choose' || phase === 'loading');
     return () => document.body.classList.remove('is-loading');
   }, [phase]);
 
@@ -313,7 +358,7 @@ export default function App() {
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return;
-    if (phase === 'loading') host.setAttribute('inert', '');
+    if (phase !== 'ready') host.setAttribute('inert', '');
     else host.removeAttribute('inert');
   }, [phase]);
 
@@ -462,9 +507,22 @@ export default function App() {
 
   return (
     <div className="relative min-h-[100dvh]">
-      <div className="book-stage" aria-busy={phase === 'loading'}>
+      <div
+        className="book-stage"
+        aria-busy={phase === 'choose' || phase === 'loading'}
+      >
         <div ref={hostRef} className="book-host" />
       </div>
+
+      {phase === 'choose' && bootstrap.meta && (
+        <PovChoice
+          title={bootstrap.meta.title}
+          author={bootstrap.meta.author}
+          onChoose={choosePov}
+        />
+      )}
+
+      {opened && turnFx && <TurnFx key={turnFx.id} forward={turnFx.forward} />}
 
       {phase === 'ready' && built && (
         <Hud
@@ -492,7 +550,7 @@ export default function App() {
         <div ref={trackRef} className="scroll-track" aria-hidden="true" />
       )}
 
-      {phase !== 'error' && !loaderGone && (
+      {(phase === 'loading' || phase === 'ready') && !loaderGone && (
         <Loader progress={phase === 'ready' ? 100 : progress} done={phase === 'ready'} />
       )}
 

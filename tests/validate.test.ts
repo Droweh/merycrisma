@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import book from '../src/data/book.json';
-import { parseBookData } from '../src/data/validate';
+import hombre from '../src/data/historias/hombre.md?raw';
+import { parseStoryMarkdown } from '../src/data/markdown';
+import { parseBookData, parseBookMeta } from '../src/data/validate';
 
 const valid = {
   title: 'Un libro',
@@ -15,8 +17,12 @@ const valid = {
 };
 
 describe('parseBookData', () => {
-  it('acepta y normaliza el ejemplo del proyecto', () => {
-    const parsed = parseBookData(book);
+  it('acepta la ficha y la historia de ejemplo del proyecto', () => {
+    const meta = parseBookMeta(book);
+    const parsed = parseBookData({
+      ...meta,
+      chapters: parseStoryMarkdown(hombre, 'hombre.md'),
+    });
     expect(parsed.chapters).toHaveLength(2);
     expect(parsed.chapters.flatMap((chapter) => chapter.pages)).toHaveLength(4);
   });
@@ -51,5 +57,12 @@ describe('parseBookData', () => {
         chapters: [{ title: 'Uno', pages: [{ type: 'video', content: 'x' }] }],
       }),
     ).toThrow(/type/);
+  });
+});
+
+describe('parseBookMeta', () => {
+  it('exige título, autoría y dedicatoria', () => {
+    expect(() => parseBookMeta({ ...book, author: '  ' })).toThrow(/author/);
+    expect(() => parseBookMeta({ ...book, dedication: 3 })).toThrow(/dedication/);
   });
 });

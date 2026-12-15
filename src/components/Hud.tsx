@@ -62,6 +62,7 @@ export function Hud({
   const percent = total > 1 ? Math.round((state.spread / (total - 1)) * 100) : 0;
   const atStart = state.spread <= 0;
   const atEnd = state.spread >= total - 1;
+  const label = spreadLabel(book, state.pages);
 
   return (
     <>
@@ -76,8 +77,11 @@ export function Hud({
             <p className="truncate font-serif text-base text-cream-50 sm:text-lg">
               {book.data.title}
             </p>
-            <p className="mt-1 truncate text-[0.6rem] uppercase tracking-[0.24em] text-gold-300/85 sm:text-[0.66rem]">
-              {spreadLabel(book, state.pages)}
+            <p
+              key={label}
+              className="hud-label mt-1 truncate text-[0.6rem] uppercase tracking-[0.24em] text-gold-300/85 sm:text-[0.66rem]"
+            >
+              {label}
             </p>
           </div>
 

@@ -8,9 +8,17 @@ export function assetUrl(path: string): string {
 }
 
 const FONT_TEXT = 'Lo que de verdad importa se escribe despacio.';
+let fontsPromise: Promise<boolean> | null = null;
 
-/** Registra las fuentes del libro sin depender de una URL fija en CSS. */
-export async function loadFonts(): Promise<boolean> {
+/** Registra las fuentes del libro sin depender de una URL fija en CSS. La
+ *  promesa se reutiliza para que la pantalla de elección y el libro no
+ *  registren las mismas caras dos veces. */
+export function loadFonts(): Promise<boolean> {
+  if (!fontsPromise) fontsPromise = loadFontFaces();
+  return fontsPromise;
+}
+
+async function loadFontFaces(): Promise<boolean> {
   if (typeof window === 'undefined' || !('FontFace' in window)) return false;
   const variable = assetUrl('/fonts/CormorantGaramond-Variable.woff2');
   const italic = assetUrl('/fonts/CormorantGaramond-Italic.woff2');

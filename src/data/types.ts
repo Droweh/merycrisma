@@ -1,11 +1,15 @@
-/** El contenido editorial del libro. Las rutas de las imágenes se resuelven
- *  con `assetUrl` para que funcionen también bajo la ruta de GitHub Pages. */
-export interface BookData {
+/** La ficha común a las dos miradas: portada, autoría, dedicatoria y cierre. */
+export interface BookMeta {
   title: string;
   author: string;
   dedication: string;
   backCoverQuote?: string;
   signature?: string;
+}
+
+/** El contenido editorial del libro. Las rutas de las imágenes se resuelven
+ *  con `assetUrl` para que funcionen también bajo la ruta de GitHub Pages. */
+export interface BookData extends BookMeta {
   chapters: ChapterData[];
 }
 

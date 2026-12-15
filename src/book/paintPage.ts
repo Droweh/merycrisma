@@ -332,7 +332,7 @@ function drawImagePlaceholder(
   ctx.fillStyle = GOLD;
   drawSpacedText(
     ctx,
-    'REVISA LA RUTA EN BOOK.JSON',
+    'REVISA LA RUTA DE LA IMAGEN',
     x + width / 2,
     y + height / 2 + 38,
     1.8,

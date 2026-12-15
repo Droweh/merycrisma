@@ -3,36 +3,5 @@
   "author": "Tu nombre",
   "dedication": "[Escribe aquí la dedicatoria].\n\nQue estas páginas guarden los días que todavía nos quedan por vivir.",
   "backCoverQuote": "Hay historias que duran toda la vida.",
-  "signature": "Con todo mi cariño,\nTu nombre",
-  "chapters": [
-    {
-      "title": "El comienzo",
-      "pages": [
-        {
-          "type": "text",
-          "content": "[Escribe aquí tu primer capítulo].\n\nEste es un texto de ejemplo para que veas cómo se compone una página: márgenes amplios, tipografía serif, párrafos justificados y una capitular al inicio del capítulo.\n\nSustituye este contenido por tu propia historia en src/data/book.json."
-        },
-        {
-          "type": "quote",
-          "content": "[Escribe aquí una frase que signifique algo para los dos]",
-          "attribution": "Para ti"
-        }
-      ]
-    },
-    {
-      "title": "Nuestro invierno",
-      "pages": [
-        {
-          "type": "image",
-          "src": "/images/foto-ejemplo.svg",
-          "caption": "[Añade aquí una foto vuestra]",
-          "alt": "Ilustración de ejemplo con un paisaje nocturno de invierno"
-        },
-        {
-          "type": "text",
-          "content": "[Escribe aquí tu segundo capítulo].\n\nPuedes añadir tantos capítulos y páginas como quieras. Las páginas de imagen usan la ruta de un archivo dentro de public/images.\n\nCuando termines, borra esta nota y deja solo lo que quieras contar."
-        }
-      ]
-    }
-  ]
+  "signature": "Con todo mi cariño,\nTu nombre"
 }

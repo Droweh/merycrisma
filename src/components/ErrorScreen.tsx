@@ -17,10 +17,11 @@ export function ErrorScreen({ message }: ErrorScreenProps) {
           {message}
         </p>
         <p className="mt-5 font-serif text-sm leading-relaxed text-cream-200/70">
-          Revisa <code className="text-gold-300">src/data/book.json</code>: los títulos y los
-          capítulos no pueden quedar vacíos, y cada página de imagen necesita una ruta en
-          <code className="text-gold-300"> src</code>. Si el texto no cabe, la app lo indica con la
-          página exacta.
+          Revisa <code className="text-gold-300">src/data/book.json</code> y los archivos de
+          <code className="text-gold-300"> src/data/historias</code>: los capítulos no pueden quedar
+          vacíos, cada imagen necesita su ruta y cada capítulo empieza con
+          <code className="text-gold-300"> # Título</code>. Si el texto no cabe, la app lo indica con
+          la página exacta.
         </p>
         <button
           type="button"

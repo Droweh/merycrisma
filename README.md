@@ -1,6 +1,6 @@
 # Nuestro libro
 
-Un libro interactivo en 3D para regalar una historia. Se abre como un libro de tapa dura, se puede hojear arrastrando las páginas y guarda la dedicatoria, los capítulos, las fotos y el cierre en un único archivo de texto.
+Un libro interactivo en 3D para regalar una historia. Se abre como un libro de tapa dura, se puede hojear arrastrando las páginas y guarda la dedicatoria, los capítulos, las fotos y el cierre en texto editable.
 
 Hecho con React 18, Vite, TypeScript, Three.js y la librería [postext-folio](https://www.npmjs.com/package/postext-folio). Todo se ejecuta en el navegador: no hay servidor, cuentas ni claves de API.
 
@@ -8,23 +8,28 @@ Hecho con React 18, Vite, TypeScript, Three.js y la librería [postext-folio](ht
 
 ![Portada del libro](docs/portada.png)
 
-| Dedicatoria | Capítulo con foto | Móvil |
+| Elección de mirada | Dedicatoria | Capítulo con foto |
 | --- | --- | --- |
-| ![Dedicatoria](docs/dedicatoria.png) | ![Capítulo con foto](docs/imagen.png) | ![Vista móvil](docs/movil.png) |
+| ![Elección de POV](docs/pov.png) | ![Dedicatoria](docs/dedicatoria.png) | ![Capítulo con foto](docs/imagen.png) |
+
+| Cierre | Móvil |
+| --- | --- |
+| ![Cierre](docs/final.png) | ![Vista móvil](docs/movil.png) |
 
 ## Cómo se lee
 
+- Antes de abrir el libro, elige **POV hombre** o **POV mujer**. Cada uno tiene su propia historia.
 - Pulsa **Comenzar a leer** o baja con el scroll para abrir la tapa.
-- Arrastra una página por la esquina para pasarla, o desliza con el dedo en el móvil.
+- Arrastra una página por la esquina para pasarla, o desliza con el dedo en el móvil. Cada pase lleva una luz dorada y unas motas.
 - También puedes usar los botones del HUD, las flechas del teclado, `PageUp`/`PageDown`, `Home` y `End`.
 - `M` silencia o activa el sonido. El estado se recuerda entre visitas.
 - La música ambiental empieza tras el primer gesto (los navegadores no permiten audio automático).
 
 ## Personalizarlo
 
-### 1. El texto: `src/data/book.json`
+### 1. La ficha común: `src/data/book.json`
 
-Todo el contenido editable está ahí. No hace falta tocar componentes de React.
+Ahí van los datos que comparten las dos miradas: portada, autoría, dedicatoria, frase de contraportada y firma. No hace falta tocar componentes de React.
 
 ```json
 {
@@ -32,55 +37,66 @@ Todo el contenido editable está ahí. No hace falta tocar componentes de React.
   "author": "Tu nombre",
   "dedication": "[Escribe aquí la dedicatoria].\n\nQue estas páginas guarden los días que todavía nos quedan por vivir.",
   "backCoverQuote": "Hay historias que duran toda la vida.",
-  "signature": "Con todo mi cariño,\nTu nombre",
-  "chapters": [
-    {
-      "title": "El comienzo",
-      "pages": [
-        { "type": "text", "content": "Érase una vez..." },
-        {
-          "type": "quote",
-          "content": "Una frase que signifique algo para los dos",
-          "attribution": "Para ti"
-        }
-      ]
-    },
-    {
-      "title": "Nuestro invierno",
-      "pages": [
-        {
-          "type": "image",
-          "src": "/images/nuestra-foto.jpg",
-          "caption": "El día que empezó todo",
-          "alt": "Descripción de la foto para quien no puede verla"
-        }
-      ]
-    }
-  ]
+  "signature": "Con todo mi cariño,\nTu nombre"
 }
 ```
 
-Los campos `title`, `author`, `dedication`, `backCoverQuote` y `signature` alimentan la portada, el lomo, la dedicatoria, el cierre y la contraportada. El ejemplo usa textos entre corchetes (`[...]`) y `Tu nombre` a propósito: sustitúyelos todos por los vuestros antes de regalarlo.
+El ejemplo usa textos entre corchetes (`[...]`) y `Tu nombre` a propósito: sustitúyelos por los vuestros antes de regalarlo.
 
-Cada capítulo admite tantas páginas como quieras, en cualquier orden:
+### 2. Las historias: `src/data/historias/`
 
-- `text`: párrafos separados por `\n\n`. La primera página de cada capítulo lleva capitular.
-- `quote`: frase centrada y atribución opcional.
-- `image`: `src` obligatorio, `alt` recomendable (accesibilidad) y `caption` opcional.
+Hay un archivo por mirada:
 
-La app valida el JSON al cargar y muestra un error claro si falta algo o si un texto no cabe en una página.
+- `src/data/historias/hombre.md`
+- `src/data/historias/mujer.md`
 
-### 2. Las fotos: `public/images/`
+Son las plantillas que tienes que rellenar. Cada archivo empieza con un capítulo y puede tener tantos capítulos y páginas como quieras:
+
+```md
+# El comienzo
+
+[Escribe aquí el primer capítulo desde el punto de vista de él].
+
+Este es un párrafo. Una línea en blanco separa párrafos.
+
+---
+
+[Esta es otra página del mismo capítulo].
+
+# Nuestro invierno
+
+![Descripción de la foto](/images/nuestra-foto.jpg "El día que empezó todo")
+
+---
+
+> Una frase que signifique algo para los dos
+> — Para ti
+```
+
+Reglas:
+
+- Una línea que empieza por `#` o `##` abre un capítulo. El número de capítulo lo pone la app; escribe solo el título (`# El comienzo`, no `# Capítulo I`).
+- Una línea con `---` separa páginas dentro del capítulo.
+- Una línea en blanco separa párrafos.
+- Una página que solo tenga líneas con `>` será una cita. La última línea `> — Firma` es la atribución.
+- Una página que solo tenga una imagen será una página de imagen: `![texto alternativo](/images/foto.jpg "pie de foto")`. El pie es opcional.
+- Las imágenes y las citas deben ocupar solas su página.
+- Puedes dejar comentarios con `<!-- ... -->`; no se imprimen.
+- El Markdown es un subconjunto controlado: no se renderizan negritas, cursivas, enlaces ni listas. Los asteriscos de énfasis se limpian para que no aparezcan en la página.
+
+La app valida los dos archivos al cargar y muestra un error claro si falta un capítulo, si una página queda vacía o si un texto no cabe.
+
+### 3. Las fotos: `public/images/`
 
 Copia tus imágenes a `public/images/` y referencia la ruta empezando por `/images/`, por ejemplo:
 
-```json
-{ "type": "image", "src": "/images/verano.jpg", "alt": "Nosotros en la playa" }
+```md
+![Nosotros en la playa](/images/verano.jpg "El primer viaje")
 ```
 
 Formatos normales (`jpg`, `png`, `webp`, `svg`). Si una imagen no existe o falla, la página muestra un marco con «Imagen no disponible» y sigue funcionando. La foto de ejemplo es una ilustración SVG original.
 
-### 3. La música: `public/audio/`
+### 4. La música: `public/audio/`
 
 Sustituye estos dos archivos manteniendo el nombre:
 
@@ -89,9 +105,9 @@ Sustituye estos dos archivos manteniendo el nombre:
 
 La app incluye una ambientación y un roce de papel originales, generados con `npm run generate:audio`; puedes reemplazarlos por una canción que signifique algo para vosotros. Los volúmenes están en `src/book/audio.ts` (ambiente a `0.2`, página a `0.4`).
 
-### 4. Los colores y la tapa
+### 5. Los colores y la tapa
 
-- La paleta, el HUD y las animaciones están en `src/index.css` y `tailwind.config.js`.
+- La paleta, el HUD, la pantalla de elección y las animaciones están en `src/index.css` y `tailwind.config.js`.
 - La tapa, el lomo, las guardas y la dedicatoria se pintan en `src/book/paintMatter.ts`.
 - El aspecto del libro 3D (cuero, papel, luz, inclinación) está en `src/book/folio.ts`.
 
@@ -110,7 +126,7 @@ Otros comandos:
 
 ```bash
 npm run typecheck   # TypeScript estricto
-npm run test        # pruebas de validación, maquetación y tipografía
+npm run test        # validación, Markdown, maquetación y tipografía
 npm run build       # build de producción en dist/
 npm run preview     # sirve dist/ en local
 ```
@@ -132,15 +148,19 @@ Si prefieres publicar en otro sitio, `npm run build` genera una carpeta `dist/` 
 
 ## Cómo está hecho
 
-- `src/App.tsx`: carga, apertura por scroll, HUD, teclado, audio, dedicatoria y cierre.
+- `src/App.tsx`: elección de mirada, carga, apertura por scroll, HUD, teclado, audio, dedicatoria, cierre y acento de cada pase.
+- `src/data/markdown.ts`: convierte las historias `.md` en capítulos y páginas.
+- `src/data/stories.ts`: importa las dos miradas y construye el libro elegido.
 - `src/book/plan.ts`: orden de las páginas (guardas, capítulos, cierre, contraportada y páginas pares).
-- `src/book/buildBook.ts`: convierte `book.json` en canvases de 1024×1448 (512×724 en móvil).
+- `src/book/buildBook.ts`: convierte los datos del libro en canvases de 1024×1448 (512×724 en móvil).
 - `src/book/paintPage.ts`: tipografía, justificación, capitulares, fotos, citas y números de página.
 - `src/book/paintMatter.ts`: tapa, lomo, guardas, dedicatoria con máquina de escribir y partículas del final.
 - `src/book/folio.ts`: monta el visor 3D con postext-folio.
 - `src/book/audio.ts`: Howler.js con carga diferida y silencio persistente.
+- `src/components/PovChoice.tsx`: antesala para elegir la mirada.
+- `src/components/TurnFx.tsx`: luz y motas de cada pase de página.
 
-El libro se pinta una vez y se reutiliza como textura; no se repinta en cada fotograma. En móvil se muestra una página a la vez y, si la media baja de 30 FPS, se desactivan las sombras complejas. Con `prefers-reduced-motion` se muestran las páginas en HTML y las animaciones se saltan a su estado final.
+El libro se pinta una vez y se reutiliza como textura; no se repinta en cada fotograma. En móvil se muestra una página a la vez y, si la media baja de 30 FPS, se desactivan las sombras complejas. La elección de mirada se hace antes de descargar las imágenes y de montar WebGL. Con `prefers-reduced-motion` se muestran las páginas en HTML, las animaciones se saltan a su estado final y el acento del pase se desactiva.
 
 ## Límites conocidos
 
@@ -149,6 +169,9 @@ El libro se pinta una vez y se reutiliza como textura; no se repinta en cada fot
 - La tapa se abre al pasar un umbral del scroll o al pulsar «Comenzar»; no es una animación arrastrada fotograma a fotograma.
 - La música necesita un primer gesto del lector.
 - Las fotos y la música se cargan desde `public/`; si cambias de nombre un archivo, actualiza la ruta.
+- Para cambiar de POV hay que recargar la página y elegir la otra mirada.
+- La ficha (portada, dedicatoria y contraportada) es común a los dos POV. Solo cambia la historia.
+- La animación del pase es decorativa: una luz y unas motas sobre el libro, no una animación del texto de cada página.
 
 ## Créditos
 
