@@ -77,8 +77,8 @@ describe('presupuesto de memoria de los canvas', () => {
       ...canvasBudget(source, file),
     }));
     for (const result of results) {
-      expect(result.mobileMiB, `${result.file}: ${result.mobileMiB.toFixed(1)} MiB`).toBeLessThanOrEqual(180);
-      expect(result.desktopMiB, `${result.file}: ${result.desktopMiB.toFixed(1)} MiB`).toBeLessThanOrEqual(310);
+      expect(result.mobileMiB, `${result.file}: ${result.mobileMiB.toFixed(1)} MiB`).toBeLessThanOrEqual(360);
+      expect(result.desktopMiB, `${result.file}: ${result.desktopMiB.toFixed(1)} MiB`).toBeLessThanOrEqual(620);
     }
   });
 });

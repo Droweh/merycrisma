@@ -10,10 +10,10 @@ import {
   prefersReducedMotion,
   preloadImages,
 } from './book/assets';
-import { buildBook, type BuiltBook } from './book/buildBook';
+import { buildBook, spreadPart, type BuiltBook } from './book/buildBook';
 import { createBookViewer, folioAppearance, prefetchBookViewer } from './book/folio';
 import { paintClosing, paintDedication } from './book/paintMatter';
-import { playPageTurn, setAudioMuted, unlockAudio } from './book/audio';
+import { playPageTurn, setAmbientPart, setAudioMuted, unlockAudio } from './book/audio';
 import { Intro } from './components/Intro';
 import { Hud } from './components/Hud';
 import { Loader } from './components/Loader';
@@ -101,6 +101,7 @@ export default function App() {
   const [muted, setMuted] = useState(readMuted);
   const [singlePage, setSinglePage] = useState(false);
   const mutedRef = useRef(muted);
+  const part = built ? spreadPart(built, view.pages) : undefined;
 
   const startDedication = useCallback(() => {
     const book = builtRef.current;
@@ -217,6 +218,11 @@ export default function App() {
     }
   }, []);
 
+  // La música cambia con la parte visible (vino en el resto del libro).
+  useEffect(() => {
+    setAmbientPart(part !== undefined);
+  }, [part]);
+
   // La ficha y las fuentes están listas mientras el lector elige su mirada.
   useEffect(() => {
     if (bootstrap.meta) document.title = bootstrap.meta.title;
@@ -245,9 +251,9 @@ export default function App() {
 
         const imagePaths: string[] = [];
         for (const chapter of data.chapters) {
-          if (chapter.openingImage) imagePaths.push(chapter.openingImage.src);
+          if (chapter.openingImage?.src) imagePaths.push(chapter.openingImage.src);
           for (const page of chapter.pages) {
-            if (page.type === 'image') imagePaths.push(page.src);
+            if (page.type === 'image' && page.src) imagePaths.push(page.src);
           }
         }
         const images = await preloadImages(imagePaths, (ratio) => {
@@ -537,6 +543,7 @@ export default function App() {
           totalSpreads={singlePage ? built.pages.length : built.totalSpreads}
           muted={muted}
           visible={opened}
+          part={part}
           onPrev={() => viewerRef.current?.prev()}
           onNext={() => viewerRef.current?.next()}
           onToggleMute={toggleMute}

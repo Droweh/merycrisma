@@ -15,6 +15,8 @@ export interface BookData extends BookMeta {
 
 export interface ChapterData {
   title: string;
+  /** Parte a la que pertenece el capítulo (p. ej. «Parte II»). */
+  part?: string;
   pages: PageData[];
   /** Ilustración que ocupa la página izquierda frente a la apertura. */
   openingImage?: ImagePageData;

@@ -39,6 +39,7 @@ const PARAGRAPH_GAP = 14;
 const PARAGRAPH_INDENT = 28;
 const DROP_CAP_LINES = 2;
 const DROP_CAP_GAP = 20;
+const DATE_LINE = /^(?:Lunes|Martes|Miércoles|Jueves|Viernes|Sábado|Domingo) \d{1,2} de \p{L}+, \d{1,2}:\d{2}$/u;
 
 function bodyText(page: PageData): string {
   if (page.type === 'text' || page.type === 'quote') return page.content;
@@ -161,7 +162,9 @@ function drawTextPage(
   if (paragraphs.length === 0) return;
 
   const wantsDropCap =
-    context.firstTextOfChapter && /^\p{L}/u.test(paragraphs[0].charAt(0));
+    context.firstTextOfChapter &&
+    !DATE_LINE.test(paragraphs[0]) &&
+    /^\p{L}/u.test(paragraphs[0].charAt(0));
   const dropCapLetter = wantsDropCap ? [...paragraphs[0]][0] : '';
   if (wantsDropCap) {
     const rest = [...paragraphs[0]].slice(1).join('').replace(/^\s+/, '');
@@ -495,4 +498,16 @@ export function paintBlankPage(canvas: HTMLCanvasElement): void {
   paintPaper(ctx);
   ctx.fillStyle = 'rgba(181, 138, 72, 0.4)';
   drawOrnament(ctx, PAGE_WIDTH / 2, PAGE_HEIGHT / 2, 70);
+}
+
+/** Portadilla de una parte: mismo papel y tinta que el resto del interior. */
+export function paintPartPage(canvas: HTMLCanvasElement, title: string): void {
+  const ctx = prepareCanvas(canvas);
+  paintPaper(ctx);
+  drawOrnament(ctx, PAGE_WIDTH / 2, 650, 190);
+  ctx.textAlign = 'center';
+  ctx.fillStyle = INK;
+  ctx.font = font(82, 500);
+  ctx.fillText(title, PAGE_WIDTH / 2, 770);
+  drawOrnament(ctx, PAGE_WIDTH / 2, 850, 190);
 }

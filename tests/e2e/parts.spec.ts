@@ -1,0 +1,121 @@
+import { expect, test, type Page } from '@playwright/test';
+import {
+  collectErrors,
+  installAudioProbe,
+  labelsKey,
+  openPov,
+  readAudioPlays,
+  spreadLabels,
+  useFlatTurnsOnHeadlessChromium,
+  waitForReady,
+  waitForSpreadChange,
+} from './helpers';
+
+async function goToNext(page: Page): Promise<string[]> {
+  const before = labelsKey(await spreadLabels(page));
+  await page.locator('.hud-bottom').getByRole('button', { name: 'Página siguiente' }).click();
+  return waitForSpreadChange(page, before);
+}
+
+async function goToPartTwo(page: Page, maxSteps: number): Promise<void> {
+  for (let step = 0; step < maxSteps; step += 1) {
+    if ((await page.locator('.hud-label').textContent())?.trim() === 'Parte II') return;
+    await goToNext(page);
+  }
+  throw new Error('No se llegó a la portadilla de la Parte II.');
+}
+
+test.describe('Parte II', () => {
+  test.use({ reducedMotion: 'reduce' });
+
+  test('portadilla en recto, HUD verde, vuelta al vino y POV mujer', async ({
+    page,
+  }, testInfo) => {
+    test.skip(
+      !['chromium-desktop', 'webkit-iphone'].includes(testInfo.project.name),
+      'Cobertura en pliego de escritorio y en página suelta de iPhone',
+    );
+    test.setTimeout(150_000);
+    const errors = collectErrors(page);
+    await useFlatTurnsOnHeadlessChromium(page, testInfo.project.name);
+    await installAudioProbe(page);
+    const requests: string[] = [];
+    page.on('request', (request) => requests.push(request.url()));
+
+    await openPov(page);
+    await page.locator('[data-pov="hombre"]').click();
+    await waitForReady(page);
+    const coverKey = labelsKey(await spreadLabels(page));
+    await page.locator('.intro-action').click();
+    await waitForSpreadChange(page, coverKey);
+    await expect(page.locator('.hud-top')).toHaveAttribute('data-hud', 'vino');
+
+    await goToPartTwo(page, 50);
+    const labels = await spreadLabels(page);
+    expect(labels[labels.length - 1]).toContain('Portadilla de la parte: Parte II.');
+    await expect(page.locator('.hud-top')).toHaveAttribute('data-hud', 'verde');
+    await expect(page.locator('.hud-bottom')).toHaveAttribute('data-hud', 'verde');
+    await expect(page.locator('.hud-top')).toHaveClass(/hud-verde/);
+    await expect(page.locator('.hud-bottom')).toHaveClass(/hud-verde/);
+
+    const colors = await page.evaluate(() => {
+      const top = document.querySelector('.hud-top')!;
+      const label = top.querySelector('.hud-label')!;
+      const overlay = getComputedStyle(top, '::after');
+      return {
+        label: getComputedStyle(label).color,
+        overlayOpacity: overlay.opacity,
+        overlay: overlay.backgroundImage,
+      };
+    });
+    expect(colors.label).toContain('201, 226, 152');
+    expect(colors.overlayOpacity).toBe('1');
+    expect(colors.overlay).toContain('6, 26, 16');
+
+    if (testInfo.project.name.startsWith('chromium')) {
+      await expect
+        .poll(() => requests.some((url) => url.endsWith('/audio/ambient-verde.mp3')), {
+          timeout: 15_000,
+        })
+        .toBe(true);
+    } else {
+      await expect
+        .poll(
+          async () =>
+            (await readAudioPlays(page)).some((url) => url.endsWith('/audio/ambient-verde.mp3')),
+          { timeout: 15_000 },
+        )
+        .toBe(true);
+    }
+
+    const beforePrev = labelsKey(await spreadLabels(page));
+    await page.locator('.hud-bottom').getByRole('button', { name: 'Página anterior' }).click();
+    await waitForSpreadChange(page, beforePrev);
+    await expect(page.locator('.hud-top')).toHaveAttribute('data-hud', 'vino');
+    await expect(page.locator('.hud-bottom')).toHaveAttribute('data-hud', 'vino');
+
+    const beforeEnd = labelsKey(await spreadLabels(page));
+    await page.keyboard.press('End');
+    await waitForSpreadChange(page, beforeEnd);
+    for (let step = 0; step < 6; step += 1) {
+      if ((await page.locator('.hud-label').textContent())?.trim() === 'El final') break;
+      const before = labelsKey(await spreadLabels(page));
+      await page.keyboard.press('ArrowLeft');
+      await waitForSpreadChange(page, before);
+    }
+    await expect(page.locator('.hud-label')).toHaveText('El final');
+    await expect(page.locator('.hud-top')).toHaveAttribute('data-hud', 'vino');
+
+    await openPov(page);
+    await page.locator('[data-pov="mujer"]').click();
+    await waitForReady(page);
+    const mujerCover = labelsKey(await spreadLabels(page));
+    await page.locator('.intro-action').click();
+    await waitForSpreadChange(page, mujerCover);
+    await goToPartTwo(page, 60);
+    const mujerLabels = await spreadLabels(page);
+    expect(mujerLabels[mujerLabels.length - 1]).toContain('Portadilla de la parte: Parte II.');
+    await expect(page.locator('.hud-top')).toHaveAttribute('data-hud', 'verde');
+    expect(errors).toEqual([]);
+  });
+});

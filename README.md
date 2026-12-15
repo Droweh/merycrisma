@@ -24,6 +24,7 @@ Hecho con React 18, Vite, TypeScript, Three.js y la librería [postext-folio](ht
 - También puedes usar los botones del HUD, las flechas del teclado, `PageUp`/`PageDown`, `Home` y `End`.
 - `M` silencia o activa el sonido. El estado se recuerda entre visitas.
 - La música ambiental empieza tras el primer gesto (los navegadores no permiten audio automático).
+- Al entrar en la **Parte II** aparece su portadilla en papel crema, el HUD se tiñe de verde y la música cambia con un fundido; al volver a la Parte I o llegar al cierre recupera el vino y la música original.
 
 ## Personalizarlo
 
@@ -63,6 +64,8 @@ Este es un párrafo. Una línea en blanco separa párrafos.
 
 [Esta es otra página del mismo capítulo].
 
+## Parte II
+
 # Nuestro invierno
 
 ![Descripción de la foto](/images/nuestra-foto.jpg "El día que empezó todo")
@@ -75,7 +78,8 @@ Este es un párrafo. Una línea en blanco separa párrafos.
 
 Reglas:
 
-- Una línea que empieza por `#` o `##` abre un capítulo. El número de capítulo lo pone la app; escribe solo el título (`# El comienzo`, no `# Capítulo I`).
+- Una línea que empieza por `#` abre un capítulo. El número de capítulo lo pone la app; escribe solo el título (`# El comienzo`, no `# Capítulo I`).
+- Una línea que empieza por `##` abre una parte (`## Parte II`): añade una portadilla en página recto y asigna los capítulos siguientes a esa parte hasta el próximo `##`. La portadilla y toda su parte tiñen el HUD de verde y cambian la música.
 - Una línea con `---` separa páginas dentro del capítulo.
 - Una línea en blanco separa párrafos.
 - Una página que solo tenga líneas con `>` será una cita. La última línea `> — Firma` es la atribución.
@@ -100,12 +104,13 @@ Formatos normales (`jpg`, `png`, `webp`, `svg`). Si una imagen no existe o falla
 
 ### 4. La música: `public/audio/`
 
-Sustituye estos dos archivos manteniendo el nombre:
+Sustituye estos tres archivos manteniendo el nombre:
 
-- `ambient.mp3`: música de fondo en bucle.
+- `ambient.mp3`: música de fondo en bucle para la Parte I y el cierre.
+- `ambient-verde.mp3`: música de la Parte II, con el mismo pulso y volumen.
 - `page-turn.mp3`: sonido corto al pasar página.
 
-La app incluye una ambientación y un roce de papel originales, generados con `npm run generate:audio`; puedes reemplazarlos por una canción que signifique algo para vosotros. Los volúmenes están en `src/book/audio.ts` (ambiente a `0.2`, página a `0.4`).
+La app incluye una ambientación y un roce de papel originales, generados con `npm run generate:audio`; puedes reemplazarlos por una canción que signifique algo para vosotros. La música hace un fundido cruzado entre `ambient.mp3` y `ambient-verde.mp3` al entrar o salir de la Parte II. Los volúmenes están en `src/book/audio.ts` (ambiente a `0.2`, página a `0.4`).
 
 ### 5. Los colores y la tapa
 
@@ -128,7 +133,7 @@ Otros comandos:
 
 ```bash
 npm run typecheck        # TypeScript estricto
-npm test                 # Vitest: validación, Markdown, maquetación, tipografía, iOS estático y memoria de canvas
+npm test                 # Vitest: validación, Markdown, maquetación, partes, HUD, tipografía, iOS estático y memoria de canvas
 npm run build            # build de producción en dist/ (incluye typecheck)
 npm run preview          # sirve dist/ en local
 npm run test:budgets     # requiere build previo; valida tamaños de dist/
@@ -143,7 +148,7 @@ npx playwright test --project=webkit-iphone
 npx playwright test --project=chromium-desktop tests/e2e/performance.spec.ts
 ```
 
-Las pruebas E2E están en `tests/e2e/`: humo (flujo completo, audio, silencio persistente, teclado, layout), compatibilidad (sin WebGL2, movimiento reducido, toque/deslizamiento, zonas seguras) y rendimiento en Chromium (CPU 4× y red lenta con marcas `book:*`, peticiones, tareas largas y frames). Los tests funcionales de Chromium usan el giro plano 2D porque el WebGL por software de un Chromium headless sin GPU tarda segundos por fotograma; el flujo WebGL se cubre en los proyectos WebKit y en `performance.spec.ts`. Los umbrales de rendimiento son holgados a propósito para no ser frágiles en CI sin GPU; detectan bloqueos o regresiones grandes, no miden FPS de un dispositivo real. El workflow de GitHub Actions ejecuta tests, build, presupuestos y E2E antes de publicar en Pages.
+Las pruebas E2E están en `tests/e2e/`: humo (flujo completo, audio, silencio persistente, teclado, layout), compatibilidad (sin WebGL2, movimiento reducido, toque/deslizamiento, zonas seguras), partes (portadilla, HUD verde, vuelta al vino y POV mujer) y rendimiento en Chromium (CPU 4× y red lenta con marcas `book:*`, peticiones, tareas largas y frames). Los tests funcionales de Chromium usan el giro plano 2D porque el WebGL por software de un Chromium headless sin GPU tarda segundos por fotograma; el flujo WebGL se cubre en los proyectos WebKit y en `performance.spec.ts`. Los umbrales de rendimiento son holgados a propósito para no ser frágiles en CI sin GPU; detectan bloqueos o regresiones grandes, no miden FPS de un dispositivo real. El workflow de GitHub Actions ejecuta tests, build, presupuestos y E2E antes de publicar en Pages.
 
 Playwright WebKit aproxima Safari, pero no sustituye a un iPhone: audio, WebGL real, interruptor de silencio, barra de Safari y rotación se comprueban a mano con [docs/ios-safari-checklist.md](docs/ios-safari-checklist.md).
 
@@ -167,14 +172,14 @@ Si prefieres publicar en otro sitio, `npm run build` genera una carpeta `dist/` 
 - `src/App.tsx`: elección de mirada, carga, apertura por scroll, HUD, teclado, audio, dedicatoria y cierre.
 - `src/data/markdown.ts`: convierte las historias `.md` en capítulos y páginas.
 - `src/data/stories.ts`: importa las dos miradas y construye el libro elegido.
-- `src/book/plan.ts`: orden de las páginas (guardas, capítulos, cierre, contraportada y páginas pares).
-- `src/book/buildBook.ts`: convierte los datos del libro en canvases de 1024×1448 (768×1086 en móvil).
-- `src/book/paintPage.ts`: tipografía, justificación, capitulares, fotos, citas y números de página.
+- `src/book/plan.ts`: orden de las páginas (guardas, portadillas de parte, capítulos, cierre, contraportada y páginas pares).
+- `src/book/buildBook.ts`: convierte los datos del libro en canvases de 1024×1448 (768×1086 en móvil) y calcula la parte visible del pliego.
+- `src/book/paintPage.ts`: tipografía, justificación, capitulares, portadillas de parte, fotos, citas y números de página.
 - `src/book/paintMatter.ts`: tapa, lomo, guardas, dedicatoria con máquina de escribir y partículas del final.
 - `src/book/folio.ts`: monta el visor 3D con postext-folio, precarga su chunk al elegir POV y usa un único import dinámico para no engordar el bundle.
 - `src/book/flatTurn.ts`: giro plano 2D para equipos sin WebGL2 compatible.
-- `src/book/audio.ts`: Howler.js con carga diferida tras el primer gesto y silencio persistente.
-- `src/index.css`: estilos globales, zonas seguras iOS, respaldo `100vh`/`100dvh` y reglas de movimiento reducido.
+- `src/book/audio.ts`: Howler.js con carga diferida tras el primer gesto, dos ambientes con fundido cruzado según la parte y silencio persistente.
+- `src/index.css`: estilos globales, HUD vino/verde, zonas seguras iOS, respaldo `100vh`/`100dvh` y reglas de movimiento reducido.
 - `src/components/PovChoice.tsx`: antesala para elegir la mirada.
 
 El libro se pinta una vez y se reutiliza como textura; no se repinta en cada fotograma. La elección de mirada se hace antes de descargar sus imágenes y de montar WebGL; el chunk del visor se empieza a pedir en cuanto se elige POV y Howler/audio solo tras el primer gesto. En móvil se usan canvas a media resolución (768×1086) y una página a la vez por debajo de 560 px; si la media baja de 30 FPS, se desactivan las sombras complejas. Sin WebGL2 compatible se usa un giro plano 2D y, con `prefers-reduced-motion`, las páginas se muestran en HTML, el giro se desactiva y las animaciones se saltan a su estado final.
@@ -182,7 +187,7 @@ El libro se pinta una vez y se reutiliza como textura; no se repinta en cada fot
 ## Límites conocidos
 
 - No hay backend ni analítica: es una página estática.
-- El libro se compone entero al abrir. Para libros de muchas decenas de páginas habría que paginar por demanda.
+- El libro se compone entero al abrir. Con las dos partes son ~100 páginas: los canvas ocupan ~336 MiB en móvil y ~588 MiB en escritorio, así que si añades más texto conviene paginar por demanda antes de acercarse al límite de memoria de Safari en iOS.
 - La tapa se abre al pasar un umbral del scroll o al pulsar «Comenzar»; no es una animación arrastrada fotograma a fotograma.
 - La música necesita un primer gesto del lector.
 - Las fotos y la música se cargan desde `public/`; si cambias de nombre un archivo, actualiza la ruta.

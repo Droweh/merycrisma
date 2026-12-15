@@ -23,11 +23,28 @@ describe('parseBookData', () => {
       ...meta,
       chapters: parseStoryMarkdown(hombre, 'hombre.md'),
     });
-    expect(parsed.chapters.length).toBeGreaterThan(0);
-    expect(parsed.chapters[0].openingImage?.src).toBe('/images/hombre-retrato.webp');
+    expect(parsed.chapters.length).toBe(20);
+    expect(parsed.chapters[0].openingImage?.alt).toBe('Retrato de Demetrio, el escriba');
+    expect(parsed.chapters[0].part).toBeUndefined();
+    expect(parsed.chapters[10].title).toBe('La sala');
+    expect(parsed.chapters[10].part).toBe('Parte II');
     for (const chapter of parsed.chapters) {
       expect(chapter.pages.length).toBeGreaterThan(0);
     }
+  });
+
+  it('conserva la parte del capítulo y rechaza una parte vacía', () => {
+    const parsed = parseBookData({
+      ...valid,
+      chapters: [{ ...valid.chapters[0], part: 'Parte II' }],
+    });
+    expect(parsed.chapters[0].part).toBe('Parte II');
+    expect(() =>
+      parseBookData({
+        ...valid,
+        chapters: [{ ...valid.chapters[0], part: '   ' }],
+      }),
+    ).toThrow(/part/);
   });
 
   it('rechaza un libro sin capítulos', () => {

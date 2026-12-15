@@ -37,7 +37,6 @@ function pageAt(value: unknown, path: string, source: string): PageData {
     }
     case 'image': {
       const src = stringAt(raw.src, `${path}.src`, source)!;
-      if (!src.trim()) fail(source, `${path}.src`, 'no puede estar vacío');
       return {
         type: 'image',
         src,
@@ -89,6 +88,12 @@ export function parseBookData(input: unknown, source = 'src/data/book.json'): Bo
       fail(source, `${path}.pages`, 'debe ser una lista con al menos una página');
     }
     let openingImage: ImagePageData | undefined;
+    let part: string | undefined;
+    if (c.part !== undefined) {
+      const partValue = stringAt(c.part, `${path}.part`, source);
+      if (!partValue?.trim()) fail(source, `${path}.part`, 'no puede estar vacío');
+      part = partValue;
+    }
     if (c.openingImage !== undefined) {
       const page = pageAt(c.openingImage, `${path}.openingImage`, source);
       if (page.type !== 'image') {
@@ -98,6 +103,7 @@ export function parseBookData(input: unknown, source = 'src/data/book.json'): Bo
     }
     return {
       title: chapterTitle,
+      ...(part ? { part } : {}),
       pages: c.pages.map((page, pageIndex) =>
         pageAt(page, `${path}.pages[${pageIndex}]`, source),
       ),

@@ -1,4 +1,4 @@
-// Genera los dos sonidos originales del libro. El audio no se versiona desde
+// Genera los sonidos originales del libro. El audio no se versiona desde
 // una grabación externa: así no hay licencias de terceros y se puede repetir.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -50,21 +50,13 @@ function makeRandom(seed) {
   };
 }
 
-function ambient() {
+function ambientTrack({ pad, notes, timbre }) {
   const seconds = 24;
   const count = Math.floor(SR * seconds);
   const left = new Float32Array(count);
   const right = new Float32Array(count);
   const randomLeft = makeRandom(0xa11ce);
   const randomRight = makeRandom(0xb0b1e);
-
-  const pad = [
-    [110, 0.05],
-    [164.81, 0.034],
-    [220, 0.028],
-    [261.63, 0.02],
-  ];
-  const notes = [220, 329.63, 392, 261.63, 440, 329.63, 246.94, 392, 220, 261.63, 329.63, 440, 392, 246.94, 220, 261.63];
   const noteStep = 1.5;
 
   let lpLeft = 0;
@@ -88,11 +80,7 @@ function ambient() {
       const envelope = attack * decay;
       const freq = notes[n];
       const pan = n % 2 === 0 ? 0.62 : 0.38;
-      const voice =
-        Math.sin(2 * Math.PI * freq * local) +
-        0.32 * Math.sin(2 * Math.PI * freq * 2.01 * local) +
-        0.12 * Math.sin(2 * Math.PI * freq * 3.99 * local);
-      const value = voice * envelope * 0.05;
+      const value = timbre(freq, local) * envelope * 0.05;
       left[i] += value * (1.15 - pan);
       right[i] += value * (0.45 + pan);
     }
@@ -113,6 +101,38 @@ function ambient() {
   normalize([left, right], 0.78);
   return encodeMp3(left, right, 128);
 }
+
+// Parte I (vino): la armonía y el timbre originales.
+const WINE_AMBIENT = {
+  pad: [
+    [110, 0.05],
+    [164.81, 0.034],
+    [220, 0.028],
+    [261.63, 0.02],
+  ],
+  notes: [220, 329.63, 392, 261.63, 440, 329.63, 246.94, 392, 220, 261.63, 329.63, 440, 392, 246.94, 220, 261.63],
+  timbre: (freq, local) =>
+    Math.sin(2 * Math.PI * freq * local) +
+    0.32 * Math.sin(2 * Math.PI * freq * 2.01 * local) +
+    0.12 * Math.sin(2 * Math.PI * freq * 3.99 * local),
+};
+
+// Parte II (verde): mismo bucle, pulso, envolvente y volumen; armonía y timbre
+// distintos (Re mayor, con armónicos pares más suaves).
+const GREEN_AMBIENT = {
+  pad: [
+    [146.83, 0.05],
+    [220, 0.034],
+    [293.66, 0.028],
+    [369.99, 0.02],
+  ],
+  notes: [293.66, 369.99, 440, 329.63, 392, 493.88, 293.66, 369.99, 440, 329.63, 293.66, 392, 369.99, 440, 493.88, 329.63],
+  timbre: (freq, local) =>
+    Math.sin(2 * Math.PI * freq * local) +
+    0.18 * Math.sin(2 * Math.PI * freq * 2.002 * local + 0.6) +
+    0.2 * Math.sin(2 * Math.PI * freq * 3 * local + 0.2) +
+    0.06 * Math.sin(2 * Math.PI * freq * 4.01 * local),
+};
 
 function pageTurn() {
   const seconds = 1;
@@ -149,9 +169,12 @@ function pageTurn() {
 }
 
 fs.mkdirSync(outDir, { recursive: true });
-const ambientData = ambient();
+const ambientData = ambientTrack(WINE_AMBIENT);
+const greenData = ambientTrack(GREEN_AMBIENT);
 const turnData = pageTurn();
 fs.writeFileSync(path.join(outDir, 'ambient.mp3'), ambientData);
+fs.writeFileSync(path.join(outDir, 'ambient-verde.mp3'), greenData);
 fs.writeFileSync(path.join(outDir, 'page-turn.mp3'), turnData);
 console.log(`ambient.mp3: ${(ambientData.length / 1024).toFixed(0)} KB`);
+console.log(`ambient-verde.mp3: ${(greenData.length / 1024).toFixed(0)} KB`);
 console.log(`page-turn.mp3: ${(turnData.length / 1024).toFixed(0)} KB`);

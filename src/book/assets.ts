@@ -54,6 +54,7 @@ const imageCache = new Map<string, HTMLImageElement | null>();
 
 /** Carga una imagen y devuelve null si falta. Nunca rompe la escena. */
 export function loadImage(src: string): Promise<HTMLImageElement | null> {
+  if (!src.trim()) return Promise.resolve(null);
   if (imageCache.has(src)) return Promise.resolve(imageCache.get(src) ?? null);
   const url = assetUrl(src);
   return new Promise((resolve) => {

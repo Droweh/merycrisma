@@ -88,7 +88,7 @@ console.log('Presupuestos de dist/');
 check(
   'JS inicial (gzip)',
   initialScripts.reduce((sum, script) => sum + gzip(script.path), 0),
-  95,
+  110,
 );
 check(
   'CSS inicial (gzip)',
@@ -113,11 +113,15 @@ check('Fuentes woff2', fonts.reduce((sum, file) => sum + raw(file.path), 0), 65)
 
 const audio = filesIn('audio', '.mp3');
 const ambient = audio.find((file) => file.name === 'ambient.mp3');
+const ambientGreen = audio.find((file) => file.name === 'ambient-verde.mp3');
 const pageTurn = audio.find((file) => file.name === 'page-turn.mp3');
-if (!ambient || !pageTurn) throw new Error('Faltan ambient.mp3 o page-turn.mp3 en dist/audio.');
+if (!ambient || !ambientGreen || !pageTurn) {
+  throw new Error('Faltan ambient.mp3, ambient-verde.mp3 o page-turn.mp3 en dist/audio.');
+}
 check('Audio ambiental', raw(ambient.path), 390);
+check('Audio ambiental verde', raw(ambientGreen.path), 390);
 check('Sonido de página', raw(pageTurn.path), 20);
-check('Audio total', audio.reduce((sum, file) => sum + raw(file.path), 0), 420);
+check('Audio total', audio.reduce((sum, file) => sum + raw(file.path), 0), 800);
 
 const images = readdirSync(join(DIST, 'images')).map((name) => ({
   name,

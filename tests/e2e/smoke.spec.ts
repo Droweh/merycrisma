@@ -72,10 +72,13 @@ test.describe('humo del libro', () => {
 
     const ambientRequested = (): boolean =>
       requests.some((url) => url.endsWith('/audio/ambient.mp3'));
+    const greenAmbientRequested = (): boolean =>
+      requests.some((url) => url.endsWith('/audio/ambient-verde.mp3'));
     const turnRequested = (): boolean =>
       requests.some((url) => url.endsWith('/audio/page-turn.mp3'));
     if (testInfo.project.name.startsWith('chromium')) {
       await expect.poll(ambientRequested, { timeout: 15_000 }).toBe(true);
+      await expect.poll(greenAmbientRequested, { timeout: 15_000 }).toBe(true);
       await expect.poll(turnRequested, { timeout: 15_000 }).toBe(true);
     } else {
       await expect

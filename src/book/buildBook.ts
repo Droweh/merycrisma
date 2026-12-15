@@ -6,6 +6,7 @@ import {
   paintBlankPage,
   paintContentPage,
   paintOpeningImage,
+  paintPartPage,
   type PagePaintingContext,
 } from './paintPage';
 import {
@@ -19,9 +20,10 @@ import {
 import { planPages, type PlannedPage } from './plan';
 
 export interface PageMeta {
-  label: string;
+  label?: string;
   chapterNumber?: number;
   chapterTitle?: string;
+  part?: string;
 }
 
 export interface BuiltBook {
@@ -51,14 +53,20 @@ function metaFor(page: PlannedPage): PageMeta | undefined {
     case 'backCover':
       return { label: 'Contraportada' };
     case 'openingImage':
-      return { label: 'Ilustración' };
+      return {
+        label: 'Ilustración',
+        ...(page.part ? { part: page.part } : {}),
+      };
+    case 'part':
+      return { label: page.title, part: page.title };
     case 'blank':
-      return undefined;
+      return page.part ? { part: page.part } : undefined;
     case 'content':
       return {
         label: `Capítulo ${romanNumeral(page.chapterNumber)} · ${page.chapterTitle}`,
         chapterNumber: page.chapterNumber,
         chapterTitle: page.chapterTitle,
+        ...(page.part ? { part: page.part } : {}),
       };
   }
 }
@@ -86,6 +94,8 @@ function matterAlt(page: PlannedPage, data: BookData): string {
       const image = data.chapters[page.chapterIndex]?.openingImage;
       return image?.alt ?? image?.caption ?? 'Ilustración de apertura.';
     }
+    case 'part':
+      return `Portadilla de la parte: ${page.title}.`;
     case 'content':
       return '';
   }
@@ -94,7 +104,8 @@ function matterAlt(page: PlannedPage, data: BookData): string {
 /** Monta todas las páginas del libro en canvases. Se hace de una vez porque el
  *  ejemplo es corto; para un libro de muchas decenas de páginas habría que
  *  paginar por demanda.
- *  shortcut: todo se pinta al abrir; a partir de ~30 páginas conviene paginar. */
+ *  shortcut: todo se pinta al abrir; con las dos partes son ~100 páginas
+ *  (~336 MiB de canvas en móvil), así que si crece conviene paginar por demanda. */
 export function buildBook(
   data: BookData,
   images: Map<string, HTMLImageElement | null>,
@@ -129,6 +140,8 @@ export function buildBook(
       const page = data.chapters[planned.chapterIndex].openingImage;
       if (!page) throw new Error('El capítulo no tiene ilustración de apertura.');
       paintOpeningImage(canvas, page, images.get(page.src) ?? null);
+    } else if (planned.kind === 'part') {
+      paintPartPage(canvas, planned.title);
     } else {
       switch (planned.kind) {
         case 'frontCover':
@@ -198,4 +211,18 @@ export function spreadLabel(book: BuiltBook, pageIndexes: readonly number[]): st
     if (entry?.label) return entry.label;
   }
   return 'El libro';
+}
+
+/** Parte visible en el pliego: manda la página derecha (la de lectura); si es
+ *  un blanco sin metadatos, se mira el resto del pliego. Las tapas, guardas,
+ *  dedicatoria y cierre no pertenecen a ninguna parte. */
+export function spreadPart(book: BuiltBook, pageIndexes: readonly number[]): string | undefined {
+  const right = pageIndexes[pageIndexes.length - 1];
+  const rightMeta = right === undefined ? undefined : book.meta[right];
+  if (rightMeta) return rightMeta.part;
+  for (const index of pageIndexes) {
+    const part = book.meta[index]?.part;
+    if (part) return part;
+  }
+  return undefined;
 }

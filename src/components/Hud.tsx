@@ -8,6 +8,7 @@ interface HudProps {
   totalSpreads: number;
   muted: boolean;
   visible: boolean;
+  part?: string;
   onPrev: () => void;
   onNext: () => void;
   onToggleMute: () => void;
@@ -54,6 +55,7 @@ export function Hud({
   totalSpreads,
   muted,
   visible,
+  part,
   onPrev,
   onNext,
   onToggleMute,
@@ -63,10 +65,11 @@ export function Hud({
   const atStart = state.spread <= 0;
   const atEnd = state.spread >= total - 1;
   const label = spreadLabel(book, state.pages);
+  const tint = part !== undefined ? 'hud-verde' : '';
 
   return (
     <>
-      <header className="hud-top">
+      <header className={`hud-top ${tint}`} data-hud={part !== undefined ? 'verde' : 'vino'}>
         <div className="mx-auto flex w-full max-w-[1680px] items-start justify-between gap-4 px-4 py-4 sm:px-6 sm:py-5">
           <div
             className={`min-w-0 transition-opacity duration-500 motion-reduce:transition-none ${
@@ -74,12 +77,12 @@ export function Hud({
             }`}
             aria-hidden={!visible}
           >
-            <p className="truncate font-serif text-base text-cream-50 sm:text-lg">
+            <p className="hud-title truncate font-serif text-base sm:text-lg">
               {book.data.title}
             </p>
             <p
               key={label}
-              className="hud-label mt-1 truncate text-[0.6rem] uppercase tracking-[0.24em] text-gold-300/85 sm:text-[0.66rem]"
+              className="hud-label mt-1 truncate text-[0.6rem] uppercase tracking-[0.24em] sm:text-[0.66rem]"
             >
               {label}
             </p>
@@ -90,13 +93,13 @@ export function Hud({
             onClick={onToggleMute}
             aria-label={muted ? 'Activar sonido' : 'Silenciar sonido'}
             title={`${muted ? 'Activar sonido' : 'Silenciar sonido'} (tecla M)`}
-            className="pointer-events-auto pressable inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full border border-gold-400/35 bg-wine-900/45 px-3 text-gold-200 hover:border-gold-300/70 hover:bg-wine-800/60"
+            className="hud-button pointer-events-auto pressable inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full border px-3"
           >
             <SoundIcon muted={muted} />
             <span className="hidden text-[0.62rem] uppercase tracking-[0.2em] sm:inline">
               {muted ? 'Activar' : 'Silenciar'}
             </span>
-            <kbd className="hidden rounded border border-gold-400/25 px-1.5 py-0.5 text-[0.58rem] text-cream-200/60 lg:inline">
+            <kbd className="hud-kbd hidden rounded border px-1.5 py-0.5 text-[0.58rem] lg:inline">
               M
             </kbd>
           </button>
@@ -104,7 +107,7 @@ export function Hud({
       </header>
 
       {visible && (
-        <footer className="hud-bottom hud-fade">
+        <footer className={`hud-bottom hud-fade ${tint}`} data-hud={part !== undefined ? 'verde' : 'vino'}>
           <div className="mx-auto flex w-full max-w-[1680px] items-end justify-between gap-4 px-4 py-4 sm:px-6 sm:py-5">
             <div className="pointer-events-auto flex items-center gap-2 sm:gap-3">
               <button
@@ -112,7 +115,7 @@ export function Hud({
                 onClick={onPrev}
                 disabled={atStart}
                 aria-label="Página anterior"
-                className="pressable inline-flex min-h-[48px] min-w-[48px] items-center justify-center gap-2 rounded-full border border-gold-400/40 bg-wine-900/45 px-4 text-gold-200 hover:border-gold-300/70 hover:bg-wine-800/60 disabled:cursor-default disabled:opacity-30"
+                className="hud-button pressable inline-flex min-h-[48px] min-w-[48px] items-center justify-center gap-2 rounded-full border px-4 disabled:cursor-default disabled:opacity-30"
               >
                 <Chevron back />
                 <span className="hidden text-[0.62rem] uppercase tracking-[0.2em] sm:inline">
@@ -124,7 +127,7 @@ export function Hud({
                 onClick={onNext}
                 disabled={atEnd}
                 aria-label="Página siguiente"
-                className="pressable inline-flex min-h-[48px] min-w-[48px] items-center justify-center gap-2 rounded-full border border-gold-400/40 bg-wine-900/45 px-4 text-gold-200 hover:border-gold-300/70 hover:bg-wine-800/60 disabled:cursor-default disabled:opacity-30"
+                className="hud-button pressable inline-flex min-h-[48px] min-w-[48px] items-center justify-center gap-2 rounded-full border px-4 disabled:cursor-default disabled:opacity-30"
               >
                 <span className="hidden text-[0.62rem] uppercase tracking-[0.2em] sm:inline">
                   Siguiente
@@ -134,17 +137,17 @@ export function Hud({
             </div>
 
             <div className="shrink-0 text-right" aria-hidden="true">
-              <p className="text-[0.58rem] uppercase tracking-[0.24em] text-cream-200/55">Avance</p>
+              <p className="hud-dim text-[0.58rem] uppercase tracking-[0.24em]">Avance</p>
               <div className="mt-1.5 flex items-center justify-end gap-3">
-                <div className="h-px w-20 bg-cream-200/20 sm:w-32">
+                <div className="hud-track h-px w-20 sm:w-32">
                   <div
-                    className="h-full bg-gold-300 transition-[width] duration-500 motion-reduce:transition-none"
+                    className="hud-fill h-full transition-[width] duration-500 motion-reduce:transition-none"
                     style={{ width: `${percent}%` }}
                   />
                 </div>
-                <span className="w-10 font-serif text-lg tabular-nums text-gold-200">{percent}%</span>
+                <span className="hud-accent w-10 font-serif text-lg tabular-nums">{percent}%</span>
               </div>
-              <p className="mt-1 text-[0.58rem] uppercase tracking-[0.2em] text-cream-200/50">
+              <p className="hud-dimmer mt-1 text-[0.58rem] uppercase tracking-[0.2em]">
                 {state.spread + 1} / {total}
               </p>
             </div>

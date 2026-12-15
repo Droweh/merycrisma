@@ -321,19 +321,48 @@ a:focus-visible,
   }
 }
 
-/* HUD: los degradados oscuros mantienen el contraste sobre el escritorio. */
+/* HUD: los degradados oscuros mantienen el contraste sobre el escritorio.
+   En la Parte II la paleta vira a verde; las páginas conservan su papel. */
+.hud-top,
+.hud-bottom {
+  --hud-title: #fbf5e9;
+  --hud-label: rgba(236, 212, 154, 0.85);
+  --hud-accent: #e6d2ae;
+  --hud-dim: rgba(230, 210, 174, 0.55);
+  --hud-dimmer: rgba(230, 210, 174, 0.5);
+  --hud-track: rgba(230, 210, 174, 0.2);
+  --hud-fill: #ecd49a;
+  --hud-button-bg: rgba(36, 16, 22, 0.45);
+  --hud-button-hover: rgba(58, 23, 32, 0.6);
+  --hud-border-soft: rgba(216, 180, 106, 0.35);
+  --hud-border-hover: rgba(236, 212, 154, 0.7);
+  --hud-kbd-border: rgba(216, 180, 106, 0.25);
+  --hud-kbd: rgba(230, 210, 174, 0.6);
+}
+
+.hud-top.hud-verde,
+.hud-bottom.hud-verde {
+  --hud-title: #f1f6e4;
+  --hud-label: rgba(201, 226, 152, 0.9);
+  --hud-accent: #cfe4a4;
+  --hud-dim: rgba(201, 222, 170, 0.58);
+  --hud-dimmer: rgba(201, 222, 170, 0.52);
+  --hud-track: rgba(201, 222, 170, 0.2);
+  --hud-fill: #b7d27c;
+  --hud-button-bg: rgba(9, 38, 23, 0.5);
+  --hud-button-hover: rgba(21, 63, 38, 0.68);
+  --hud-border-soft: rgba(158, 200, 108, 0.35);
+  --hud-border-hover: rgba(201, 226, 152, 0.72);
+  --hud-kbd-border: rgba(158, 200, 108, 0.28);
+  --hud-kbd: rgba(201, 222, 170, 0.62);
+}
+
 .hud-top {
   position: fixed;
   inset: 0 0 auto 0;
   z-index: 30;
   pointer-events: none;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
-  background: linear-gradient(
-    to bottom,
-    rgba(22, 7, 11, 0.9),
-    rgba(22, 7, 11, 0.52) 58%,
-    transparent
-  );
 }
 
 .hud-bottom {
@@ -342,12 +371,119 @@ a:focus-visible,
   z-index: 30;
   pointer-events: none;
   padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+.hud-top::before,
+.hud-top::after,
+.hud-bottom::before,
+.hud-bottom::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: opacity 450ms ease;
+}
+
+.hud-top::before {
+  background: linear-gradient(
+    to bottom,
+    rgba(22, 7, 11, 0.9),
+    rgba(22, 7, 11, 0.52) 58%,
+    transparent
+  );
+}
+
+.hud-bottom::before {
   background: linear-gradient(
     to top,
     rgba(22, 7, 11, 0.92),
     rgba(22, 7, 11, 0.58) 58%,
     transparent
   );
+}
+
+.hud-top::after {
+  background: linear-gradient(
+    to bottom,
+    rgba(6, 26, 16, 0.9),
+    rgba(6, 26, 16, 0.52) 58%,
+    transparent
+  );
+  opacity: 0;
+}
+
+.hud-bottom::after {
+  background: linear-gradient(
+    to top,
+    rgba(6, 26, 16, 0.92),
+    rgba(6, 26, 16, 0.58) 58%,
+    transparent
+  );
+  opacity: 0;
+}
+
+.hud-top.hud-verde::after,
+.hud-bottom.hud-verde::after {
+  opacity: 1;
+}
+
+.hud-top > div,
+.hud-bottom > div {
+  position: relative;
+  z-index: 1;
+}
+
+.hud-title {
+  color: var(--hud-title);
+  transition: color 450ms ease;
+}
+
+.hud-label {
+  color: var(--hud-label);
+  transition: color 450ms ease;
+}
+
+.hud-accent {
+  color: var(--hud-accent);
+  transition: color 450ms ease;
+}
+
+.hud-dim {
+  color: var(--hud-dim);
+  transition: color 450ms ease;
+}
+
+.hud-dimmer {
+  color: var(--hud-dimmer);
+  transition: color 450ms ease;
+}
+
+.hud-kbd {
+  color: var(--hud-kbd);
+  border-color: var(--hud-kbd-border);
+  transition:
+    color 450ms ease,
+    border-color 450ms ease;
+}
+
+.hud-track {
+  background-color: var(--hud-track);
+  transition: background-color 450ms ease;
+}
+
+.hud-fill {
+  background-color: var(--hud-fill);
+}
+
+.hud-button {
+  color: var(--hud-accent);
+  background-color: var(--hud-button-bg);
+  border-color: var(--hud-border-soft);
+}
+
+.hud-button:hover:not(:disabled) {
+  border-color: var(--hud-border-hover);
+  background-color: var(--hud-button-hover);
 }
 
 /* Línea fina que invita a bajar. */
@@ -445,7 +581,18 @@ a:focus-visible,
 
   .pressable,
   .loader-line,
-  .intro-space {
+  .intro-space,
+  .hud-top::before,
+  .hud-top::after,
+  .hud-bottom::before,
+  .hud-bottom::after,
+  .hud-title,
+  .hud-label,
+  .hud-accent,
+  .hud-dim,
+  .hud-dimmer,
+  .hud-kbd,
+  .hud-track {
     transition: none !important;
   }
 }

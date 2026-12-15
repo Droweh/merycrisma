@@ -45,16 +45,21 @@ Cada archivo de historia es Markdown, pero solo se usan unas pocas marcas. No ha
 # El primer invierno
 ```
 
-o
-
-```md
-## Un domingo cualquiera
-```
-
-- Una línea que empieza por `#` o `##` abre un capítulo. Las dos formas hacen lo mismo: el nivel no crea subsecciones.
+- Una línea que empieza por `#` abre un capítulo.
 - La app pone el número (`Capítulo I`, `Capítulo II`…). Escribe solo el título, nunca `# Capítulo I`.
 - Un capítulo empieza siempre en página nueva. No hace falta poner `---` antes.
 - Si el capítulo quedaría en una página izquierda, la app añade una página en blanco (o la ilustración de apertura, si la hay) para que empiece a la derecha, como en un libro impreso.
+
+### Parte
+
+```md
+## Parte II
+```
+
+- Una línea que empieza por `##` abre una parte nueva: inserta una portadilla con ese título en página recto (añade un blanco antes si hace falta) y asigna los capítulos `#` siguientes a esa parte hasta el próximo `##`.
+- La portadilla no cuenta como capítulo ni altera la numeración romana de los capítulos.
+- En la portadilla y en toda su parte el HUD se tiñe de verde y suena la música verde; al volver a la parte anterior o llegar al cierre recupera el vino y la música original. Las páginas interiores conservan siempre el papel crema.
+- No hace falta repetir `##` en cada capítulo de la misma parte: solo cuando empiece otra parte.
 
 ### Página
 
@@ -75,7 +80,7 @@ Segunda página.
 - Una línea en blanco separa párrafos.
 - Un salto de línea simple dentro de un párrafo no se dibuja: el texto se une y se reparte solo. Puedes escribir cada párrafo en una sola línea larga o partirlo en varias para editarlo cómodamente; en el libro se verá igual.
 - La app sangra los párrafos a partir del segundo y no guiona las palabras: si una palabra es larguísima, la parte sin guion. Usa palabras normales.
-- La primera página de un capítulo lleva capitular (letra grande) en su primera letra si esa página es de texto.
+- La primera página de un capítulo lleva capitular (letra grande) en su primera letra si esa página es de texto. Si el primer párrafo es una fecha como `Martes 23 de octubre, 18:00`, no se pone capitular en la fecha.
 
 ### Cita
 
@@ -128,8 +133,8 @@ Los comentarios HTML se ignoran. Van bien para dejar recordatorios dentro del ar
 ### Lo que no se usa
 
 - Negritas, cursivas, enlaces, listas y tablas: no se renderizan. Los asteriscos de énfasis se limpian para que no aparezcan sueltos, pero no esperes estilos.
-- `###`, `####`… no abren capítulos. Usa solo `#` o `##`.
-- No empieces una línea normal con `#`, `>`, `![` o `---`: la app lo interpretará como capítulo, cita, imagen o salto de página.
+- `###`, `####`… no abren capítulos ni partes. Usa solo `#` para capítulos y `##` para partes.
+- No empieces una línea normal con `#`, `##`, `>`, `![` o `---`: la app lo interpretará como capítulo, parte, cita, imagen o salto de página.
 - No escribas texto antes del primer capítulo. El archivo debe empezar por un capítulo o por la imagen de apertura (los comentarios y las líneas en blanco sí se permiten).
 
 ## 3. Ejemplo completo
@@ -158,6 +163,8 @@ Aprendí que querer a alguien también es esto: quedarse un rato más cuando ya 
 > Hay días que se quedan con nosotros para siempre.
 > — Para ti
 
+## Parte II
+
 # La casa de la playa
 
 ![La playa en invierno](/images/playa.jpg "El primer viaje juntos")
@@ -167,7 +174,7 @@ Aprendí que querer a alguien también es esto: quedarse un rato más cuando ya 
 Aquel invierno volvimos a la casa de la playa. El mar estaba gris y la casa olía a madera húmeda, pero los dos sabíamos que ya no éramos los mismos que habían llegado el verano anterior.
 ```
 
-Las tres primeras páginas son del primer capítulo: texto, texto y cita. La imagen abre el segundo capítulo y la última página continúa ese capítulo. Fíjate en que no hay `---` antes de `# La casa de la playa`: el capítulo nuevo ya empieza página.
+Las tres primeras páginas son del primer capítulo: texto, texto y cita. `## Parte II` añade su portadilla; la imagen abre el segundo capítulo (ya en la Parte II) y la última página continúa ese capítulo. Fíjate en que no hay `---` antes de `# La casa de la playa`: el capítulo nuevo ya empieza página.
 
 ## 4. Si ya tienes el texto escrito
 
@@ -202,10 +209,10 @@ Porque había aprendido, en casa de mi último amo...
 
 ### Los cuatro cambios
 
-1. **Capítulos con `#`.** Cada línea que era `1. Las manos`, `2. Como ordenes`… pasa a `# Las manos`, `# Como ordenes`… Quita el número: la app añade «Capítulo I», «Capítulo II»… Los títulos de parte («Parte I — Roma») no existen como tales: déjalos en un comentario `<!-- ... -->` o elimínalos. La etiqueta «versión Demetrio» también sobra: el archivo ya es la versión de él.
+1. **Capítulos con `#`.** Cada línea que era `1. Las manos`, `2. Como ordenes`… pasa a `# Las manos`, `# Como ordenes`… Quita el número: la app añade «Capítulo I», «Capítulo II»… Los títulos de parte (`Parte I — Roma`, `Parte II`) pueden ir con `## Parte II` si quieres portadilla y cambio de ambiente; si no, déjalos en un comentario `<!-- ... -->` o elimínalos. La etiqueta «versión Demetrio» también sobra: el archivo ya es la versión de él.
 2. **Una línea en blanco entre párrafos.** El borrador tiene un párrafo por línea, pero sin líneas vacías. Si no las pones, la app une todos los párrafos en uno solo. Cada párrafo debe quedar separado por una línea en blanco.
 3. **Páginas con `---`.** Un capítulo de 3.000 caracteres ocupa unas 4 páginas. Coloca `---` entre grupos de párrafos de unos 600–900 caracteres (o 400–700 en la primera página del capítulo). No pongas un `---` después de cada párrafo: tendrías páginas de una sola línea. No dejes el capítulo entero en una página: la app avisará de que no cabe.
-4. **Los interludios.** `Interludio 1` puede ser un capítulo más (`# Interludio 1`) y la app lo numerará como el siguiente; o una página normal dentro del capítulo anterior, escribiendo el rótulo como primer párrafo (sin estilo de título). No hay soporte de «partes» ni de subtítulos dentro de un capítulo.
+4. **Los interludios y las partes.** `Interludio 1` puede ser un capítulo más (`# Interludio 1`) y la app lo numerará como el siguiente; o una página normal dentro del capítulo anterior, escribiendo el rótulo como primer párrafo (sin estilo de título). Las partes se marcan con `## Parte II` antes del primer capítulo que pertenece a ella; desde ahí el HUD y la música cambian hasta el cierre o la siguiente parte.
 
 ### Cómo repartir un capítulo largo
 
@@ -274,7 +281,7 @@ Las cifras son caracteres **contando espacios**. En español, 100 caracteres son
 ## 7. Cómo comprobarlo
 
 1. Ejecuta `npm run dev` y abre la dirección que indica la terminal.
-2. Elige una mirada, abre el libro y revisa **cada pliego**: texto, citas, fotos y cambios de capítulo.
+2. Elige una mirada, abre el libro y revisa **cada pliego**: texto, citas, fotos, cambios de capítulo y de parte (portadilla incluida).
 3. Repite con la otra mirada.
 4. Estrecha la ventana o usa el móvil: en pantallas pequeñas se ve una página a la vez.
 5. Si la app avisa de que una página no cabe, busca el capítulo y la página que indica y divide el texto con `---` en una pausa natural.
@@ -286,11 +293,11 @@ No hace falta que cambies React ni el CSS para escribir la historia. Si editas e
 
 - [ ] `hombre.md` y `mujer.md` tienen la historia real, sin textos entre corchetes.
 - [ ] `book.json` tiene el título, la autoría, la dedicatoria y la firma reales.
-- [ ] Cada capítulo empieza por `#` o `##` y todos tienen al menos una página.
+- [ ] Cada capítulo empieza por `#` y, si hay partes, cada parte por `##`; todos los capítulos tienen al menos una página.
 - [ ] Ninguna página supera la franja cómoda de caracteres.
 - [ ] Cada cita ocupa sola su página y lleva su atribución con raya (`—`).
 - [ ] Cada imagen ocupa sola su página, la ruta existe en `public/images/` y el pie tiene una o dos líneas.
 - [ ] Las dos miradas se han abierto y revisado en el navegador.
 - [ ] Se ha probado en una ventana estrecha o en el móvil.
-- [ ] La música y el sonido de página están en `public/audio/`.
+- [ ] La música (`ambient.mp3`, `ambient-verde.mp3`) y el sonido de página (`page-turn.mp3`) están en `public/audio/`.
 - [ ] El proyecto se ha publicado con los cambios.

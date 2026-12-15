@@ -303,3 +303,463 @@ No me parecía fea. Me parecía una palabra que yo conocía y no sabía leer.
 ---
 
 Durante todo el día la escondí bajo la manga y la busqué a escondidas, y descubrí que no podía parar de mirar las manos de la gente: las del lechero, las de la vecina, las de las visitas que vinieron con un pastel. Buscaba una en particular, sin saber cuál. Esa noche, antes de dormir, pasé el dedo por la línea una vez más y sentí algo que me asustó por lo parecido que era a la nostalgia, y yo no tenía edad para eso.
+
+## Parte II
+
+# La sala
+
+Martes 23 de octubre, 18:00
+
+El mundo llevaba un día entero a punto de terminarse y yo estaba en un sótano con un diccionario.
+
+El presidente había hablado la noche anterior. Dijo «bloqueo», dijo «misiles», dijo «consecuencias», y desde entonces Nueva York tenía el aspecto de una ciudad que contiene el aliento: gente comprando latas, taxis vacíos, titulares que ocupaban la página entera. A mediodía me llamó el señor Whitcomb, mi jefe en la Misión ante las Naciones Unidas, y no se sentó para decírmelo.
+
+---
+
+—Necesitamos un canal que no pase por los telegramas ni por los discursos. Los soviéticos han aceptado. Cada parte pone un intérprete. Se sientan en una habitación, reciben los mensajes de sus jefes, los traducen juntos y comprueban que cada palabra signifique lo mismo en los dos idiomas. Una mala traducción ahora puede costarnos una ciudad.
+
+—¿Quién es él?
+
+—Dmitri Voronin, de su misión. Será educado. No se fíe, señorita Hale. Y todo lo que diga, quiero saberlo. —Hizo una pausa que no me gustó—. Todo.
+
+No me hizo falta que me lo pidiera. Yo no me fío de nadie por oficio, y de casi todos por carácter. Prefiero comprobar. Llevo siempre un cuaderno, y la tinta del dedo medio no se me quita nunca.
+
+---
+
+La sala era un cuarto de servicio, tres pisos bajo el vestíbulo, que un delegado sueco nos prestó sin preguntar para qué: una mesa de pino, dos sillas, una lámpara de pantalla verde y una ventana alta que daba a un muro. Él ya estaba allí cuando bajé, de pie, con un abrigo gris demasiado fino para octubre. Era más joven de lo que había imaginado y más cansado de lo que permitía su edad. Alto, con una cicatriz minúscula en la ceja y unas manos que no sabía dónde poner.
+
+—Señorita Hale.
+
+—Señor Voronin.
+
+—Hace frío aquí abajo —dijo, en un inglés demasiado correcto.
+
+---
+
+Algo estuvo a punto de hacerme sonreír, y no supe qué. Lo atribuí a los nervios. La mesa era tan estrecha que, al sentarme, mi rodilla rozó la suya bajo la madera, y ninguno de los dos la apartó con la prontitud que habría exigido el protocolo. Pusimos nuestros sobres cerrados entre los dos. Comprendí que él también venía a comprobarme. Éramos, los dos, la mejor garantía que el otro tenía de que nadie mentía. Y a la vez, el único peligro.
+
+# Las manos
+
+Miércoles 24 de octubre, 16:00
+
+El bloqueo había entrado en vigor a las diez de la mañana y ya llevábamos tres rondas de traducción. Él me pasaba la hoja de su lado y yo la mía, cada uno comprobaba el idioma del otro, y trabajábamos en silencio, con la lámpara verde en medio y el murmullo de las cañerías sobre nuestras cabezas. Yo observaba, porque es lo que hago. Observaba que ponía el pulgar en el margen izquierdo de los papeles. Que se detenía medio segundo antes de pronunciar cualquier cifra. Que cuando se concentraba se mordía por dentro la mejilla, y que yo me había puesto a esperar ese gesto como se espera una nota en una canción.
+
+---
+
+Cuando me tendió el último mensaje del día, vi su mano derecha abierta, con la palma hacia arriba.
+
+Una línea blanca la cruzaba desde el nacimiento del índice hasta el talón. Lisa, cerrada, antigua. Parecía hecha con una regla.
+
+Mi cuerpo reaccionó antes que mi cabeza. Estiré el brazo para recoger la hoja, la manga se me subió, y mi antebrazo izquierdo quedó un instante sobre su palma abierta. Las dos marcas se cruzaron: la suya, a lo ancho; la mía, a lo largo. Una cruz pequeña, hecha de piel.
+
+Un calor que no venía del radiador me subió desde la muñeca hasta el hombro y se me quedó en la nuca. Él retiró la mano como si le hubiera quemado, y yo retiré el brazo, y ninguno de los dos respiraba. Fue un segundo. Duró más que la tarde entera.
+
+---
+
+—Nací con esto —dije, sin saber por qué.
+
+—Yo también —dijo él, muy bajo.
+
+Esa noche, en mi habitación, me quedé mirando mi cicatriz, una línea oscura de la muñeca casi hasta el codo que nunca había tenido explicación, y compuse la suya con la razón en lugar de con el cuerpo. Un intérprete soviético con una marca así: un accidente, o un interrogatorio. Y quien ha sido interrogado miente con soltura. Y si habían puesto al otro lado de la mesa a un hombre así, con esas manos y esa forma de callar, era porque alguien había pensado en lo que provocaría en una mujer como yo.
+
+Whitcomb me había dicho que no me fiara. No me había dicho de qué.
+
+---
+
+Lo anoté en el cuaderno, en la columna que llevaba para él. No anoté lo otro: que al verlo, un lugar del cuerpo que no usaba para pensar había dicho con toda claridad ya lo conozco.
+
+# Lo que se traduce
+
+Miércoles 24 de octubre, 22:10
+
+El primer mensaje serio llegó esa misma noche. Era la respuesta de Moscú al bloqueo, escrita en un ruso apretado, con ese tono de piedra que tienen los textos que no esperan ser discutidos. Habíamos pedido café y la sala olía a tinta y a lana húmeda. Yo me había quitado la chaqueta y arremangado hasta los codos; él se había aflojado la corbata un dedo. Cada uno fingía no haberse fijado en lo del otro.
+
+Él lo leyó en voz alta y lo tradujo. Yo, que había estudiado ruso diez años y no le había dicho cuánto, seguí el original con el dedo.
+
+---
+
+—«Todo intento de abordar nuestros barcos será considerado una grave imprudencia» —dijo él.
+
+—No es lo que dice.
+
+Levantó los ojos. Era la primera vez que me miraba entero.
+
+—Dice акт агрессии. Un acto de agresión.
+
+—Es lo mismo.
+
+—No lo es. —Me incliné sobre la mesa para abrir el diccionario, aunque no lo necesitaba, y su mano cayó sobre la mía en la página—. «Imprudencia» es un error. «Agresión» es una declaración. Si usted decide qué lee mi jefe, entonces usted decide por él.
+
+---
+
+Ninguno de los dos retiró la mano. Estábamos tan cerca que podía contarle las pestañas. Sentí su pulgar sobre mis nudillos, quieto, y su aliento, que olía a café y a cansancio, en mi mejilla. Y vi, con una precisión que me asustó, cómo bajaba la vista un segundo a mi boca y la subía otra vez.
+
+—Suélteme, señor Voronin.
+
+—Sí —dijo, y tardó dos segundos más.
+
+Primero negó, con la voz tranquila de quien lleva años afinando la mentira que más conviene. Luego miró el diccionario. Luego, mis manos manchadas de tinta.
+
+—Lo suavicé —dijo al fin.
+
+—¿Por qué?
+
+—Porque en su idioma «agresión» sale de una boca y se convierte en una ciudad.
+
+---
+
+Lo dijo sin defenderse, y eso me desarmó y me puso en guardia. Si alguien es capaz de mentir para proteger a otro, es capaz de mentir cuando le conviene. Escribí en mi cuaderno, delante de él, deliberadamente: D.V. suaviza. Comprobar todo.
+
+—Traduzca lo que dicen —le dije—. No lo que quiere que digan.
+
+—Entendido, señorita Hale.
+
+Recogíamos los papeles cuando, sin pensarlo, le pedí:
+
+—Dígame una palabra rusa que no se pueda traducir.
+
+Se quedó quieto, sorprendido.
+
+—Тоска —dijo al fin—. No es tristeza. Es la tristeza que tiene la forma de alguien que no está.
+
+---
+
+Subí a la calle con esa palabra pegada a los labios, como una moneda ajena. Comprobé el diccionario. No decía eso.
+
+# La hora sin mentiras
+
+Jueves 25 de octubre, 18:00
+
+Fue él quien lo propuso, cuando terminamos de traducir el último mensaje y quedaban cuarenta minutos para las siete. Algunos barcos soviéticos habían detenido la marcha frente a la línea del bloqueo, y todo el edificio hablaba de eso en voz baja.
+
+—Una hora al día —dijo—. De seis a siete. Sin papeles, sin cuadernos, sin jefes. Lo que se diga en esa hora no se traduce ni se anota. Y no se miente.
+
+—¿Y cómo comprobaría yo que no miente?
+
+—No podría. Por eso es un pacto y no un contrato.
+
+---
+
+Me quedé un rato en silencio, con el cuaderno cerrado entre las manos. Había un cálculo y había otra cosa. El cálculo era evidente: una hora de verdad con el enemigo es una hora de información. La otra cosa me tenía en la garganta desde el miércoles.
+
+—Una pregunta cada uno —dije—. Respuesta cierta. El silencio vale; la mentira no.
+
+—De acuerdo.
+
+Dejé el cuaderno en la silla de al lado. Me ardían los dedos sin él. Y entonces hice una pregunta que no había planeado:
+
+—¿Qué quieres?
+
+Era la primera vez que lo tuteaba. Él también lo notó.
+
+—Que termine la crisis —respondió, enseguida.
+
+---
+
+—Eso lo quiere el mundo entero. Eso no es lo que quieres tú.
+
+Tardó tanto en contestar que pensé que había perdido. Se miró la palma, la línea blanca, como si buscara en ella la respuesta.
+
+—Escribirle una carta a mi hermana. Está en Leningrado. Hace tres años que no le escribo, porque todas mis cartas pasan por la mesa de un hombre que las lee.
+
+Fue lo más desnudo que había oído decir a nadie en años. Y como no sabía qué hacer con ello, no dije nada.
+
+—Mi pregunta —dijo él—. ¿Por qué no te fías de nadie?
+
+—Porque cuando confío en alguien termino decidiendo por él —dije—. Y entonces el error es mío. Prefiero comprobar.
+
+---
+
+Asintió despacio, como quien guarda algo. Después se hizo un silencio que no era el de antes. Me levanté a recoger el cuaderno, o eso me dije, y al pasar por su lado, en el hueco estrecho entre la silla y la mesa, él me tomó la muñeca izquierda. Su pulgar quedó exactamente sobre mi línea.
+
+No me aparté. Me giré, y no sé cómo, tuve la espalda contra el borde de la mesa y a él delante, tan cerca que mi respiración chocaba con la suya. Puse la mano abierta sobre su camisa, sobre un corazón que iba más deprisa que el mío, y mis dedos, que no son nada dulces, le arrugaron la tela. Su frente tocó la mía. Su boca estaba a un aliento de mi boca.
+
+—No —dijo, sin moverse—. Si lo hacemos ahora, no sabremos si es verdad.
+
+—¿Y cuándo lo sabremos?
+
+---
+
+—No lo sé.
+
+Sonó el teléfono de la pared. Un timbre seco, de aviso. Respondí con la voz de otra persona; era Whitcomb: un petrolero se acercaba a la línea, necesitaban el texto de la respuesta soviética antes de las ocho. Colgué. Él ya se había apartado, y se miraba las manos como si no fueran suyas.
+
+—Se acabó la hora —dijo.
+
+# La noche
+
+Viernes 26 de octubre, 23:40
+
+A las diez Whitcomb llamó otra vez. Había llegado a Washington una carta personal de Jruschov, sin decirme qué contenía, y los dos intérpretes debían quedarse de guardia en la sala hasta las seis de la mañana, por si llegaba algo más. El edificio se vaciaba. Los guardias cerraron una puerta tras otra, y de pronto estábamos solos, él y yo, tres pisos bajo tierra, con la lluvia golpeando la ventana alta y una caldera que respiraba en alguna parte.
+
+---
+
+No hablamos durante una hora. Hay silencios que son una forma de tocarse. Yo hojeaba el cuaderno sin leerlo. Él alineaba y volvía a alinear los sobres sobre la mesa. A medianoche, cuando se levantó a comprobar la rendija de la ventana, vi que le temblaban las manos.
+
+—Hace frío —dije, por decir.
+
+—Sí.
+
+—Esto es información —dije, con una voz que no era mía—. Es lo que hago aquí.
+
+—Esto es verificación —dijo él, sin darse la vuelta—. Es lo que hago yo.
+
+Nos reímos. Un segundo, nada más. Luego ya no.
+
+---
+
+Cruzó la sala. No me tocó enseguida; se quedó a un palmo, mirándome como se mira un texto difícil, buscando por dónde empezar a leerlo. Y fui yo, la que comprueba, la que no se fía, quien alzó la mano y le deshizo el nudo de la corbata.
+
+Me tomó la cara con las dos manos, como se toma algo delicado que se teme romper, y me besó. No fue un beso de película. Fue un beso con miedo, con el aliento de alguien que lleva cuatro días sin dormir y diez años sin pedir nada. Lo devolví con una furia que me sorprendió. Mis dedos encontraron los botones de su camisa; los suyos, los de mi blusa. Lo hacíamos con la misma torpeza, como dos personas que tradujeran el mismo texto a ciegas.
+
+---
+
+La lámpara verde le teñía la piel de un color de mar. Su boca bajó a mi cuello. Mis manos se enredaron en el pelo de su nuca. El abrigo gris cayó al suelo y nos recibió como una isla pequeña, y yo dejé de comprobar. Fue la primera vez en mi vida que dejé de comprobar algo.
+
+Nuestras manos se encontraron en el suelo, su palma bajo mi antebrazo: la cruz otra vez. Él giró la cabeza y puso la boca sobre mi cicatriz, despacio, de la muñeca hacia el codo, como quien lee con los labios, y yo sentí que me conocía como se conoce una palabra en la lengua propia.
+
+Lo que ocurrió después no cabe en ninguno de los dos idiomas que hablamos. Tardó lo que tardó, y fue como la crisis: nadie sabía si iba a terminar, y todos sabíamos que no podía durar.
+
+---
+
+Después, la lluvia. Yo con la cabeza sobre su pecho, oyendo un corazón que se iba calmando, y su mano, la de la línea, abierta sobre mi cintura. Con la yema del dedo le recorrí la cicatriz, de lado a lado. No preguntó qué hacía. No le pregunté por qué la tenía.
+
+—Me dijeron que no te creyera —dije al cabo.
+
+—A mí me dijeron que no te creyera.
+
+—¿Y?
+
+—Y no me importó.
+
+Lo oí respirar hondo. Cuando habló, fue con la voz de quien tira una piedra por un pozo sin saber dónde cae.
+
+---
+
+—Esta noche ha llegado una carta de Jruschov. Personal, conciliadora. Pide que no invadan y promete retirar los misiles. Es una carta que puede terminar esto. Pero mañana llegará otra. Distinta, más dura, escrita por quienes no están de acuerdo con la primera. Va a pedir que retiren también sus misiles de Turquía. Si tu jefe responde solo a la primera sin saber de la segunda, un hombre sorprendido hará cosas que ningún traductor puede corregir.
+
+Me quedé inmóvil, con la mejilla sobre su piel. Tenía en la oscuridad, contra mi oído, lo que cualquier servicio de inteligencia del mundo habría vendido su casa por tener. Y no podía comprobar una sola palabra.
+
+—No deberías decirme esto.
+
+—No. Lo sé.
+
+—Puede ser una trampa.
+
+---
+
+—Puede. Dijiste que prefieres comprobar. Yo no puedo darte pruebas. Solo puedo decírtelo.
+
+—¿Por qué?
+
+—Porque en esta sala alguien tenía que empezar.
+
+No prometí nada. Fue la única cosa honesta que hice esa semana, y a las cinco y media, cuando oímos los pasos del relevo, me odié un poco por ello. Pasado mañana cumpliría veintisiete años. No se lo dije. No habría sabido qué pedir.
+
+# El informe
+
+Sábado 27 de octubre, 09:00
+
+Salí del edificio con su olor todavía en el cuello. Caminé hasta casa bajo la lluvia sin ver una sola calle. No dormí. Me pasé el resto de la noche haciendo la cuenta: si era cierto, el presidente necesitaba saberlo; si era una trampa, también, porque lo que Moscú quisiera que supiéramos era información, y la información no se calla. Cualquier razonamiento llevaba al mismo lugar. Lo que no hice fue decírselo a Dmitri. No lo consulté. Me convencí de que era mejor para él no saberlo. Si soy honesta, no quería oír cómo reaccionaba.
+
+A las nueve estaba en el despacho del señor Whitcomb.
+
+---
+
+—Una segunda carta —repitió, sin levantar la vista del papel en el que escribía—. Turquía. ¿Cuándo se lo dijo?
+
+—Anoche. En la sala.
+
+—¿Cree que es sincero?
+
+—No lo sé. No puedo comprobarlo.
+
+—Pero lo cree.
+
+Me quedé callada un momento. Al fin dije:
+
+—Creo que lo que me dijo costó más de lo que parecía.
+
+Whitcomb asintió, tomó nota y me dio las gracias con el tono de quien despide a una secretaria. No preguntó cómo lo había obtenido, y yo no se lo dije.
+
+---
+
+No me sentí traidora. Me sentí exacta; y a la vez me sentí sucia, y descubrí que podían ser la misma sensación. Tenía la boca de él en la piel, y en la lengua una frase que me habían dado en la oscuridad como un regalo y que yo acababa de entregar por una ventanilla.
+
+A mediodía llegó la noticia de que habían derribado un avión de reconocimiento sobre Cuba y de que, en algún lugar, un hombre había muerto. La ciudad cambió de color. Los teléfonos dejaron de sonar y empezaron a gritar. Y yo recordé, con una claridad que no pedí, que a las seis tenía que bajar al sótano.
+
+# La hora que no fue
+
+Sábado 27 de octubre, 18:00
+
+A las seis él ya estaba en la sala. No estaba solo.
+
+Un hombre de rostro liso, de unos cincuenta años, ocupaba la tercera silla —la que hasta entonces había estado vacía— con las manos cruzadas sobre la rodilla. Dmitri no me lo presentó. Me miró un segundo con los ojos de alguien a quien le han quitado el agua y dijo, en un inglés perfecto y de una frialdad que me heló:
+
+—Señorita Hale. El señor Orlov asistirá a las sesiones a partir de hoy. No habrá más horas fuera de protocolo.
+
+---
+
+Orlov sonrió. Hablaba peor inglés que Dmitri y entendía mucho más.
+
+Trabajamos tres cuartos de hora. Dmitri tradujo cada frase con exactitud quirúrgica, sin una sola suavización, sin una sola mirada. Una máquina. Yo repetía las mías en el mismo tono. La rodilla que el martes rozaba la mía bajo la mesa estaba ahora a un metro, y ese metro pesaba más que el Atlántico. En algún momento, al pasarme una hoja, dejó su mano abierta sobre la mesa, con la palma hacia arriba y la línea blanca a la vista. Esperé que algo ocurriera. No ocurrió.
+
+---
+
+Entonces entendí, y el entendimiento llegó con una limpieza que casi fue un alivio. Me había puesto una trampa. Me había dicho lo de la segunda carta para ver qué hacía con ella; me había llevado hasta ese suelo, hasta esa lámpara verde, para ver qué hacía con ella. Hasta la noche del viernes habría podido formar parte del plan. Una operación elegante. Me quedé fría de dentro afuera.
+
+Tenía razón en no fiarme. Era lo que mi oficio, mi carácter y mi cuaderno habían sostenido desde el principio. Lo que no me dijo ninguno de ellos es que pudiera dolerme haber acertado.
+
+—Hemos terminado, señor Voronin —dije, cuando Orlov se levantó.
+
+—Hemos terminado, señorita Hale.
+
+No me miró al salir. Fue lo más cruel que hizo, y me pareció la confirmación.
+
+# La escalera
+
+Domingo 28 de octubre, 00:20
+
+A medianoche el edificio estaba casi vacío. Whitcomb me había dicho que los soviéticos retiraban a su intérprete y que a la mañana siguiente yo ya no tendría con quién traducir, y yo había bajado por última vez a la sala a recoger el cuaderno, que se me había olvidado.
+
+Los vi cruzar el vestíbulo desde lejos: Dmitri entre dos hombres que no conocía, con el abrigo gris, sin sombrero. Él me vio también. Y en lugar de seguir hacia la puerta principal, se desvió hacia la escalera de servicio.
+
+No lo decidí. Lo seguí.
+
+---
+
+La escalera era un pozo de cemento, con una tubería de vapor pegada a la pared que silbaba débilmente en el descansillo del primer piso. Lo alcancé allí. Los dos hombres se habían quedado un tramo más arriba.
+
+—Dime la verdad una vez —dije, sin aliento—. ¿Era una trampa?
+
+—No.
+
+—Entonces por qué...
+
+—Porque Orlov sabe que Washington conocía el contenido de la segunda carta antes de que existiera. Me preguntó si se lo había dicho a alguien.
+
+—¿Y qué le dijiste?
+
+—Que sí. Que lo hice yo, a propósito, para ver cómo reaccionaban. Que era táctica mía. Todo. —Me miró—. La noche también.
+
+---
+
+—¿La noche también?
+
+—Dije que te había llevado hasta allí para sacarte información.
+
+Me costó respirar.
+
+—Mentiste.
+
+—Para protegerte, sí.
+
+—Yo fui a Whitcomb. Se lo conté a las nueve de la mañana. No te lo dije.
+
+—Lo sé. —Lo dijo sin reproche—. Era lo correcto.
+
+—Pensé que me habías puesto una trampa. Pensé que por eso... —No pude seguir.
+
+—Es lo que hay que pensar, si uno comprueba.
+
+—El viernes —dije—. ¿Fue verdad?
+
+—Fue lo único verdadero de toda la semana.
+
+---
+
+Arriba, pasos. La voz de Orlov, tranquila, llamándolo por el apellido. Y entonces no pude esperar más: lo besé yo, sin pedir permiso, con la boca de quien traga una despedida. Me devolvió el beso con las dos manos en mi cara y la desesperación de quien sabe que no hay tiempo; su aliento olía a lluvia y a cansancio, y por un segundo la escalera no existió.
+
+—Vete.
+
+—No.
+
+—Valerie, vete.
+
+---
+
+Era la primera vez que decía mi nombre. Le agarré el antebrazo izquierdo con las dos manos. No sé por qué lo hice, ni qué esperaba; mis uñas se clavaron en su piel a través de la manga mientras los hombres bajaban y le sujetaban el otro brazo. Él intentó soltarme con suavidad, y no pudo, y entonces, con una brutalidad que no era suya, me empujó.
+
+Choqué con la pared. Mi mano izquierda cayó abierta sobre la tubería de vapor.
+
+El dolor llegó tarde, como una frase que se tarda en entender. Grité. Los hombres se detuvieron; Orlov, desde arriba, dijo «señorita» con una voz que no esperaba nada. Dmitri me miraba con la cara descompuesta, y en su manga había cuatro manchas rojas.
+
+Se lo llevaron escaleras abajo sin que ninguno de los dos pudiéramos decir nada más.
+
+# El domingo
+
+Domingo 28 de octubre, 09:00
+
+A las nueve de la mañana, un locutor anunció por la radio que Moscú aceptaba retirar los misiles. En el vestíbulo de la Secretaría la gente lloraba, se abrazaba, se daba la mano entre desconocidos. Yo tenía la palma izquierda vendada y una sensación de ligereza que no sabía a quién agradecer.
+
+Lo vi cruzar el vestíbulo con Orlov diez metros detrás. No se detuvo. Pero al pasar por mi lado redujo el paso, y Orlov, que estaba de buen humor por primera vez en una semana, hizo un gesto con la mano que decía diez minutos; ya no importa.
+
+---
+
+Estábamos a un metro. No nos tocamos. Había dos mil personas en el vestíbulo y ninguna que importara, y todo el cuerpo me pedía cruzar ese metro y todo el cuerpo sabía que no podía.
+
+—¿Todo lo que dijiste era cierto? —pregunté.
+
+—Todo. Menos una cosa.
+
+—¿Cuál?
+
+—Dije que no me quedaba nada que pedir.
+
+Sacó un sobre del abrigo. Estaba doblado por la mitad, sin cerrar, con una dirección escrita a mano en cirílico.
+
+—Para mi hermana. No sé si llegará.
+
+---
+
+Lo tomé. Nuestros dedos se rozaron un segundo, la punta de los suyos y la punta de los míos, y fue lo más intenso que me ha pasado en público. Con la mano vendada cerré el sobre, lamiendo la goma con torpeza, sin leerlo. Era el primer sobre de mi vida que sellaba sin abrir.
+
+—No lo has leído —dijo.
+
+—No.
+
+—Podría decir cualquier cosa.
+
+—Sí.
+
+Lo guardé en el bolso. No lo comprobé. Ni entonces ni después. Era mi cumpleaños, cumplía veintisiete años y no se lo dije; no sé por qué me pareció que decirlo habría sido pedirle algo.
+
+Él me miró como se mira algo por última vez. Y dijo, bajo, en ruso, con la certeza de quien cree que nadie lo entenderá:
+
+---
+
+—Я буду тосковать по тебе.
+
+Yo, que había estudiado ruso diez años y no le había dicho cuánto, le contesté en su idioma, sin acento:
+
+—Я тоже.
+
+Vi cómo le cambiaba la cara. Comprendió que lo había entendido todo, siempre, cada frase que había creído secreta. No dijo nada más. Se fue con Orlov hacia la puerta, con la manga izquierda rota y manchada, y yo supe que esos cuatro surcos eran míos, igual que mi palma era suya.
+
+Mandé la carta desde Estocolmo, por una amiga de la Misión sueca. No supe si llegó. Decidí no preguntármelo, y esa fue la decisión más difícil de mi vida, y la tomé sola, y por una vez fue la correcta.
+
+# Interludio 2
+
+La casa me despertó con la voz de siempre, baja, sin prisa.
+
+—Es tu cumpleaños —dijo—. ¿Quieres que abra la ventana?
+
+Dije que sí y me quedé mirándome los brazos, no sé por qué. Esa mañana me parecían más escritos que otros días. En el izquierdo, la línea oscura de siempre, de la muñeca casi hasta el codo, que mamá decía que era de nacimiento y que yo nunca había creído del todo. Y en la palma, la otra: una mancha lisa y brillante, con el borde un poco más claro, como la huella de algo que se hubiera apoyado allí con todo su peso.
+
+---
+
+Las había tenido siempre. Pero esa mañana, por primera vez, supe que eran dos cosas distintas. La del brazo parecía dibujada con calma. La de la mano, con prisa.
+
+Y había algo más. En la muñeca izquierda, justo donde empezaba la línea oscura, un punto tibio, apenas del tamaño de un grano de arroz. No picaba. No dolía. Estaba allí como una pregunta sin hacer, como un número esperando turno.
+
+—¿Quieres que llame a alguien? —preguntó la casa.
+
+—No.
+
+—Tu pulso ha subido.
+
+—Estoy bien.
+
+---
+
+Mamá me esperaba en la cocina, con la tarta y con esa calma de quienes ya no tienen que ir a ningún sitio. Nadie en mi casa tenía que ir a ningún sitio. Alguna vez me preguntaron qué quería hacer cuando creciera, y respondí lo único que se me ocurrió: esperar a alguien. Todos se rieron. Yo no sabía que no era una broma.

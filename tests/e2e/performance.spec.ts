@@ -174,7 +174,7 @@ test.describe('rendimiento en Chromium', () => {
     expect(requests.length, `peticiones totales (${requests.length})`).toBeLessThanOrEqual(
       REQUEST_BUDGET,
     );
-    for (const asset of ['/audio/ambient.mp3', '/audio/page-turn.mp3', 'hombre-retrato.webp']) {
+    for (const asset of ['/audio/ambient.mp3', '/audio/ambient-verde.mp3', '/audio/page-turn.mp3']) {
       expect(
         requests.some((url) => url.includes(asset)),
         `recurso ${asset}`,

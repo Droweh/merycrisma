@@ -2,9 +2,10 @@ import type { ChapterData, ImagePageData, PageData } from './types';
 
 class StoryMarkdownError extends Error {}
 
-const CHAPTER = /^(#{1,2})\s+(.+?)\s*#*\s*$/;
+const CHAPTER = /^#\s+(.+?)\s*#*\s*$/;
+const PART = /^##\s+(.+?)\s*#*\s*$/;
 const ANY_HEADING = /^#{1,6}\s+/;
-const IMAGE = /^!\[([^\]]*)\]\(([^)\s]+)(?:\s+(?:"([^"]*)"|'([^']*)'))?\)$/;
+const IMAGE = /^!\[([^\]]*)\]\(([^)\s]*)(?:\s+(?:"([^"]*)"|'([^']*)'))?\)$/;
 const ATTRIBUTION = /^(?:—|–|--)\s*(.+)$/;
 
 function fail(file: string, line: number, message: string): never {
@@ -108,7 +109,7 @@ function pageFromLines(
     fail(file, lineNumber, `la imagen del ${where} debe ocupar toda la página`);
   }
   if (visible.some((line) => ANY_HEADING.test(line))) {
-    fail(file, lineNumber, 'usa # o ## solo para empezar un capítulo');
+    fail(file, lineNumber, 'usa # para capítulos y ## para partes, cada uno al empezar');
   }
 
   const content = paragraphs(lines);
@@ -117,8 +118,8 @@ function pageFromLines(
 }
 
 /** Convierte el Markdown de una mirada en capítulos y páginas. El formato es
- *  deliberadamente pequeño: # para capítulos, --- para páginas, > para citas
- *  y ![alt](ruta "pie") para imágenes. */
+ *  deliberadamente pequeño: # para capítulos, ## para partes, --- para páginas,
+ *  > para citas y ![alt](ruta "pie") para imágenes. */
 export function parseStoryMarkdown(source: string, file: string): ChapterData[] {
   // Los comentarios HTML se ignoran sin desplazar los números de línea.
   const clean = source
@@ -131,6 +132,7 @@ export function parseStoryMarkdown(source: string, file: string): ChapterData[] 
   let hasChapter = false;
   let chapterTitle = '';
   let chapterLine = 1;
+  let currentPart: string | undefined;
   let pages: PageData[] = [];
   let pageLines: string[] = [];
   let pageStart = 1;
@@ -151,7 +153,7 @@ export function parseStoryMarkdown(source: string, file: string): ChapterData[] 
     if (pages.length === 0) {
       fail(file, chapterLine, `el capítulo «${chapterTitle}» no tiene páginas`);
     }
-    chapters.push({ title: chapterTitle, pages });
+    chapters.push(currentPart ? { title: chapterTitle, part: currentPart, pages } : { title: chapterTitle, pages });
     pages = [];
     hasChapter = false;
   };
@@ -159,11 +161,20 @@ export function parseStoryMarkdown(source: string, file: string): ChapterData[] 
   lines.forEach((line, index) => {
     const lineNumber = index + 1;
     const trimmed = line.trim();
+    const part = PART.exec(trimmed);
     const chapter = CHAPTER.exec(trimmed);
+
+    if (part) {
+      finishChapter(lineNumber);
+      const partTitle = plainText(part[1]);
+      if (!partTitle) fail(file, lineNumber, 'la parte necesita un título');
+      currentPart = partTitle;
+      return;
+    }
 
     if (chapter) {
       finishChapter(lineNumber);
-      chapterTitle = plainText(chapter[2]);
+      chapterTitle = plainText(chapter[1]);
       if (!chapterTitle) fail(file, lineNumber, 'el capítulo necesita un título');
       chapterLine = lineNumber;
       pages = [];

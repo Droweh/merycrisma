@@ -72,13 +72,61 @@ describe('parseStoryMarkdown', () => {
     expect(chapters[0].pages).toEqual([{ type: 'text', content: 'Texto.' }]);
   });
 
-  it('acepta las dos historias del proyecto', () => {
+  it('acepta una imagen de apertura sin ruta como no disponible', () => {
+    const chapters = parseStoryMarkdown(
+      '![Retrato]()\n\n# Uno\n\nTexto.',
+      'prueba.md',
+    );
+    expect(chapters[0].openingImage).toMatchObject({
+      type: 'image',
+      src: '',
+      alt: 'Retrato',
+    });
+  });
+
+  it('asigna los capítulos a la parte abierta con ## y no la cuenta como capítulo', () => {
+    const chapters = parseStoryMarkdown(
+      [
+        '# Uno',
+        '',
+        'Antes.',
+        '',
+        '## Parte II',
+        '',
+        '# Dos',
+        '',
+        'Después.',
+        '',
+        '---',
+        '',
+        'Sigue.',
+      ].join('\n'),
+      'prueba.md',
+    );
+    expect(chapters.map((chapter) => [chapter.title, chapter.part])).toEqual([
+      ['Uno', undefined],
+      ['Dos', 'Parte II'],
+    ]);
+    expect(chapters[1].pages).toHaveLength(2);
+  });
+
+  it('rechaza encabezados que no sean # o ## dentro de una página', () => {
+    expect(() =>
+      parseStoryMarkdown('# Uno\n\nTexto\n\n### Nota', 'prueba.md'),
+    ).toThrow(/capítulos y ## para partes/);
+  });
+
+  it('acepta las dos historias del proyecto con sus dos partes', () => {
     for (const [source, file] of [
       [hombre, 'hombre.md'],
       [mujer, 'mujer.md'],
     ] as const) {
       const chapters = parseStoryMarkdown(source, file);
-      expect(chapters.length).toBeGreaterThan(0);
+      expect(chapters).toHaveLength(20);
+      expect(chapters.slice(0, 10).every((chapter) => chapter.part === undefined)).toBe(true);
+      expect(chapters.slice(10).every((chapter) => chapter.part === 'Parte II')).toBe(true);
+      expect(chapters[10].title).toBe('La sala');
+      expect(chapters[19].title).toBe('Interludio 2');
       for (const chapter of chapters) {
         expect(chapter.title.trim()).not.toBe('');
         expect(chapter.pages.length).toBeGreaterThan(0);
