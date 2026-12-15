@@ -47,6 +47,21 @@ describe('typography', () => {
     expect(wrapPlainText('a', 5, () => 10)).toEqual(['a']);
   });
 
+  it('reserva la capitular aunque el primer párrafo ocupe una sola línea', () => {
+    const layout = layoutParagraphs(['i', 'dos dos dos dos dos'], {
+      maxWidth: 100,
+      measure: measureTen,
+      lineHeight: 20,
+      indent: 10,
+      paragraphGap: 8,
+      dropCap: { width: 30, gap: 20, lines: 2 },
+    });
+    expect(layout.lines.map((line) => line.text)).toEqual(['i', 'dos', 'dos dos', 'dos dos']);
+    expect(layout.lines[0].targetWidth).toBe(50);
+    expect(layout.lines[1].targetWidth).toBe(50);
+    expect(layout.lines[2].targetWidth).toBe(100);
+  });
+
   it('reduce el tamaño de letra hasta que el texto cabe de alto', () => {
     const paragraphs = ['una frase larga que necesita varias líneas para entrar'];
     const makeOptions = (size: number) => ({

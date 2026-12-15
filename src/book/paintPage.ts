@@ -37,6 +37,8 @@ const BODY_SIZES = [38, 36, 34, 32, 30, 28] as const;
 const BODY_LINE_RATIO = 1.48;
 const PARAGRAPH_GAP = 14;
 const PARAGRAPH_INDENT = 28;
+const DROP_CAP_LINES = 2;
+const DROP_CAP_GAP = 20;
 
 function bodyText(page: PageData): string {
   if (page.type === 'text' || page.type === 'quote') return page.content;
@@ -186,7 +188,7 @@ function drawTextPage(
       indent: PARAGRAPH_INDENT,
       paragraphGap: PARAGRAPH_GAP,
       dropCap: wantsDropCap
-        ? { width: capWidth, gap: 18, lines: 2 }
+        ? { width: capWidth, gap: DROP_CAP_GAP, lines: DROP_CAP_LINES }
         : undefined,
     });
     if (layout.height <= availableHeight) {
@@ -219,19 +221,20 @@ function drawTextPage(
   }
 
   ctx.textAlign = 'left';
+  const dropCapX = wantsDropCap
+    ? PAGE_MARGIN_X +
+      (() => {
+        const capFontSize = Math.round(chosenLineHeight * 2.2);
+        ctx.font = font(capFontSize, 600);
+        const width = ctx.measureText(dropCapLetter).width;
+        ctx.font = font(size);
+        return width + DROP_CAP_GAP;
+      })()
+    : PAGE_MARGIN_X;
   for (let index = 0; index < layout.lines.length; index += 1) {
     const line = layout.lines[index];
-    const isUnderCap = wantsDropCap && line.paragraphIndex === 0 && index < 2;
-    const x = isUnderCap
-      ? PAGE_MARGIN_X +
-        (() => {
-          const capFontSize = Math.round(chosenLineHeight * 2.2);
-          ctx.font = font(capFontSize, 600);
-          const width = ctx.measureText(dropCapLetter).width;
-          ctx.font = font(size);
-          return width + 18;
-        })()
-      : PAGE_MARGIN_X + line.indent;
+    const isUnderCap = wantsDropCap && index < DROP_CAP_LINES;
+    const x = isUnderCap ? dropCapX : PAGE_MARGIN_X + line.indent;
     ctx.font = font(size);
     ctx.fillStyle = INK;
     drawJustifiedLine(ctx, line, x, baseline, right);

@@ -66,7 +66,7 @@ export function layoutParagraphs(
     while (words.length > 0) {
       let lineIndent = firstLine && paragraphIndex > 0 ? indent : 0;
       let available = maxWidth - lineIndent;
-      if (paragraphIndex === 0 && dropCap && lineIndex < dropCap.lines) {
+      if (dropCap && lineIndex < dropCap.lines) {
         lineIndent = 0;
         available = maxWidth - dropCap.width - dropCap.gap;
       }
