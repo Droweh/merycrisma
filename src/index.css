@@ -77,6 +77,115 @@ a:focus-visible,
   outline-offset: -4px;
 }
 
+/* Giro plano para equipos sin WebGL2: una hoja de dos caras que gira desde
+   el lomo. Se monta sobre el pliego real y se retira al terminar. */
+.folio-2d-turn {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.folio-2d-base {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 100%;
+}
+
+.folio-2d-turn.is-single .folio-2d-base {
+  grid-template-columns: 1fr;
+}
+
+.folio-2d-turn .postext-folio-page {
+  width: 100%;
+  height: 100%;
+}
+
+.folio-2d-leaf {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: 50%;
+  width: 50%;
+  height: 100%;
+  transform-origin: left center;
+  animation: folio-2d-flip var(--folio-turn-ms, 900ms) ease-in-out both;
+  will-change: transform;
+}
+
+.folio-2d-turn > .folio-2d-leaf.is-backward {
+  animation-name: folio-2d-flip-back;
+}
+
+.folio-2d-face {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+.folio-2d-face.is-back {
+  transform: scaleX(-1);
+}
+
+.folio-2d-leaf:not(.is-show-back) > .folio-2d-face.is-front,
+.folio-2d-leaf.is-show-back > .folio-2d-face.is-back {
+  opacity: 1;
+}
+
+.folio-2d-turn.is-single > .folio-2d-leaf {
+  left: 0;
+  width: 100%;
+  transform-origin: center;
+  animation: folio-2d-slide var(--folio-slide-ms, 620ms) cubic-bezier(0.33, 0, 0.2, 1) both;
+}
+
+.folio-2d-turn.is-single > .folio-2d-leaf.is-backward {
+  animation-name: folio-2d-slide-back;
+}
+
+/* Al abrir la portada, la página izquierda del pliego nuevo no debe verse:
+   el dorso de la hoja la descubre al terminar el giro. */
+.postext-folio-spread.is-flat-turn-hide-left > .postext-folio-page:first-child {
+  visibility: hidden;
+}
+
+@keyframes folio-2d-flip {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(-1);
+  }
+}
+
+@keyframes folio-2d-flip-back {
+  from {
+    transform: scaleX(-1);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes folio-2d-slide {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes folio-2d-slide-back {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
 /* Portada: la introducción vive en la mitad izquierda, sin tapar el libro. */
 .intro-space {
   position: fixed;

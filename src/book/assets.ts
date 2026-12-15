@@ -105,3 +105,20 @@ export function isMobileViewport(): boolean {
 export function prefersReducedMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
+
+let webgl2: boolean | null = null;
+
+/** WebGL2 con aceleración real. Si solo hay software, el giro 3D da tirones
+ *  y conviene el volteo plano. */
+export function supportsWebgl2(): boolean {
+  if (webgl2 !== null) return webgl2;
+  try {
+    const canvas = document.createElement('canvas');
+    const context = canvas.getContext('webgl2', { failIfMajorPerformanceCaveat: true });
+    webgl2 = context !== null;
+    context?.getExtension('WEBGL_lose_context')?.loseContext();
+  } catch {
+    webgl2 = false;
+  }
+  return webgl2;
+}

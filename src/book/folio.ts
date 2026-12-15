@@ -4,8 +4,9 @@ import type {
   FolioState,
   FolioViewer,
 } from 'postext-folio';
-import { prefersReducedMotion } from './assets';
+import { prefersReducedMotion, supportsWebgl2 } from './assets';
 import type { BuiltBook } from './buildBook';
+import { createFlatTurn } from './flatTurn';
 
 export interface ViewerCallbacks {
   onChange: (state: FolioState) => void;
@@ -53,11 +54,16 @@ export async function createBookViewer(
   callbacks: ViewerCallbacks,
 ): Promise<FolioViewer> {
   const { createFolio } = await import('postext-folio');
+  const reduced = prefersReducedMotion();
+  const hardware = !reduced && supportsWebgl2();
+  const flat = !reduced && !hardware ? createFlatTurn(host, book) : null;
+  let shownSpread = 0;
+
   const options: FolioOptions = {
     pages: book.pages,
     firstPageRecto: true,
     mode: 'auto',
-    animate: !prefersReducedMotion(),
+    animate: hardware,
     controls: false,
     showCount: false,
     labels: {
@@ -68,10 +74,27 @@ export async function createBookViewer(
         `Página${pages.length > 1 ? 's' : ''} ${pages.map((page) => page + 1).join(' y ')} de ${total}`,
     },
     appearance: folioAppearance(book, true),
-    onChange: callbacks.onChange,
-    onTarget: callbacks.onTarget,
-    onLayout: callbacks.onLayout,
+    onChange: (state) => {
+      shownSpread = state.spread;
+      callbacks.onChange(state);
+    },
+    onTarget: (state) => {
+      flat?.run(shownSpread, state.spread);
+      shownSpread = state.spread;
+      callbacks.onTarget(state);
+    },
+    onLayout: () => {
+      flat?.cancel();
+      callbacks.onLayout();
+    },
   };
 
-  return createFolio(host, options);
+  const viewer = await createFolio(host, options);
+  shownSpread = viewer.state.spread;
+  const dispose = viewer.dispose.bind(viewer);
+  viewer.dispose = () => {
+    flat?.dispose();
+    dispose();
+  };
+  return viewer;
 }
