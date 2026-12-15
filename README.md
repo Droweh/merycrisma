@@ -96,7 +96,7 @@ Copia tus imágenes a `public/images/` y referencia la ruta empezando por `/imag
 ![Nosotros en la playa](/images/verano.jpg "El primer viaje")
 ```
 
-Formatos normales (`jpg`, `png`, `webp`, `svg`). Si una imagen no existe o falla, la página muestra un marco con «Imagen no disponible» y sigue funcionando. La foto de ejemplo es una ilustración SVG original.
+Formatos normales (`jpg`, `png`, `webp`, `svg`). Si una imagen no existe o falla, la página muestra un marco con «Imagen no disponible» y sigue funcionando. Las imágenes de ejemplo son una ilustración SVG original y un retrato en WebP optimizado.
 
 ### 4. La música: `public/audio/`
 
@@ -127,11 +127,25 @@ npm run dev
 Otros comandos:
 
 ```bash
-npm run typecheck   # TypeScript estricto
-npm run test        # validación, Markdown, maquetación y tipografía
-npm run build       # build de producción en dist/
-npm run preview     # sirve dist/ en local
+npm run typecheck        # TypeScript estricto
+npm test                 # Vitest: validación, Markdown, maquetación, tipografía, iOS estático y memoria de canvas
+npm run build            # build de producción en dist/ (incluye typecheck)
+npm run preview          # sirve dist/ en local
+npm run test:budgets     # requiere build previo; valida tamaños de dist/
+npm run test:e2e         # build + Playwright (Chromium y WebKit)
+npx playwright install chromium webkit   # una vez, descarga los navegadores de Playwright
 ```
+
+`npm run test:e2e` levanta `vite preview` en `http://localhost:4173/merycrisma/` y recorre seis proyectos: `webkit-iphone` (390×844 táctil), `webkit-iphone-se` (375×667 táctil), `webkit-ipad` (810×1080 táctil), `chromium-pixel` (412×839 táctil), `chromium-desktop` y `webkit-desktop` (1280×720). Para lanzar uno solo:
+
+```bash
+npx playwright test --project=webkit-iphone
+npx playwright test --project=chromium-desktop tests/e2e/performance.spec.ts
+```
+
+Las pruebas E2E están en `tests/e2e/`: humo (flujo completo, audio, silencio persistente, teclado, layout), compatibilidad (sin WebGL2, movimiento reducido, toque/deslizamiento, zonas seguras) y rendimiento en Chromium (CPU 4× y red lenta con marcas `book:*`, peticiones, tareas largas y frames). Los tests funcionales de Chromium usan el giro plano 2D porque el WebGL por software de un Chromium headless sin GPU tarda segundos por fotograma; el flujo WebGL se cubre en los proyectos WebKit y en `performance.spec.ts`. Los umbrales de rendimiento son holgados a propósito para no ser frágiles en CI sin GPU; detectan bloqueos o regresiones grandes, no miden FPS de un dispositivo real. El workflow de GitHub Actions ejecuta tests, build, presupuestos y E2E antes de publicar en Pages.
+
+Playwright WebKit aproxima Safari, pero no sustituye a un iPhone: audio, WebGL real, interruptor de silencio, barra de Safari y rotación se comprueban a mano con [docs/ios-safari-checklist.md](docs/ios-safari-checklist.md).
 
 El libro está pensado para publicarse en la raíz del repositorio. `vite.config.ts` usa `base: '/merycrisma/'`; si cambias el nombre del repositorio, cambia también esa línea.
 
@@ -157,11 +171,13 @@ Si prefieres publicar en otro sitio, `npm run build` genera una carpeta `dist/` 
 - `src/book/buildBook.ts`: convierte los datos del libro en canvases de 1024×1448 (768×1086 en móvil).
 - `src/book/paintPage.ts`: tipografía, justificación, capitulares, fotos, citas y números de página.
 - `src/book/paintMatter.ts`: tapa, lomo, guardas, dedicatoria con máquina de escribir y partículas del final.
-- `src/book/folio.ts`: monta el visor 3D con postext-folio.
-- `src/book/audio.ts`: Howler.js con carga diferida y silencio persistente.
+- `src/book/folio.ts`: monta el visor 3D con postext-folio, precarga su chunk al elegir POV y usa un único import dinámico para no engordar el bundle.
+- `src/book/flatTurn.ts`: giro plano 2D para equipos sin WebGL2 compatible.
+- `src/book/audio.ts`: Howler.js con carga diferida tras el primer gesto y silencio persistente.
+- `src/index.css`: estilos globales, zonas seguras iOS, respaldo `100vh`/`100dvh` y reglas de movimiento reducido.
 - `src/components/PovChoice.tsx`: antesala para elegir la mirada.
 
-El libro se pinta una vez y se reutiliza como textura; no se repinta en cada fotograma. En móvil se muestra una página a la vez y, si la media baja de 30 FPS, se desactivan las sombras complejas. La elección de mirada se hace antes de descargar las imágenes y de montar WebGL. Con `prefers-reduced-motion` se muestran las páginas en HTML, el giro 3D se desactiva y las animaciones se saltan a su estado final.
+El libro se pinta una vez y se reutiliza como textura; no se repinta en cada fotograma. La elección de mirada se hace antes de descargar sus imágenes y de montar WebGL; el chunk del visor se empieza a pedir en cuanto se elige POV y Howler/audio solo tras el primer gesto. En móvil se usan canvas a media resolución (768×1086) y una página a la vez por debajo de 560 px; si la media baja de 30 FPS, se desactivan las sombras complejas. Sin WebGL2 compatible se usa un giro plano 2D y, con `prefers-reduced-motion`, las páginas se muestran en HTML, el giro se desactiva y las animaciones se saltan a su estado final.
 
 ## Límites conocidos
 
@@ -173,6 +189,8 @@ El libro se pinta una vez y se reutiliza como textura; no se repinta en cada fot
 - Para cambiar de POV hay que recargar la página y elegir la otra mirada.
 - La ficha (portada, dedicatoria y contraportada) es común a los dos POV. Solo cambia la historia.
 - La animación del pase es el giro 3D de la hoja que dibuja `postext-folio`, no una animación del texto de cada página.
+- Playwright WebKit aproxima Safari, pero no reproduce el hardware, el audio ni la barra de iOS: las comprobaciones reales se hacen con [docs/ios-safari-checklist.md](docs/ios-safari-checklist.md).
+- Los presupuestos de rendimiento E2E usan CPU 4× y red lenta con umbrales holgados para CI sin GPU; detectan bloqueos o regresiones grandes, no miden FPS en un dispositivo concreto.
 
 ## Créditos
 

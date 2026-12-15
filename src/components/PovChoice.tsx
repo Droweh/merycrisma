@@ -25,7 +25,7 @@ export function PovChoice({ title, author, onChoose }: PovChoiceProps) {
     >
       <div className="pov-space-glow" aria-hidden="true" />
 
-      <div className="relative z-10 mx-auto flex min-h-[100dvh] w-full max-w-5xl flex-col justify-center px-5 py-12 sm:px-8">
+      <div className="pov-content relative z-10 mx-auto flex min-h-viewport w-full max-w-5xl flex-col justify-center">
         <div className="text-center">
           <p className="text-[0.64rem] uppercase tracking-[0.42em] text-gold-400/90">
             {multiple ? 'Una historia, dos miradas' : 'Una historia para ti'}

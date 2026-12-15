@@ -9,6 +9,8 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "test:budgets": "node scripts/check-budgets.mjs",
+    "test:e2e": "npm run build && playwright test",
     "generate:audio": "node scripts/generate-audio.mjs"
   },
   "dependencies": {
@@ -21,6 +23,7 @@
   },
   "devDependencies": {
     "@breezystack/lamejs": "1.2.7",
+    "@playwright/test": "1.66.0",
     "@types/howler": "2.2.13",
     "@types/node": "24.10.4",
     "@types/react": "18.3.28",

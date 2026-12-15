@@ -65,6 +65,7 @@ export async function unlockAudio(nextMuted: boolean): Promise<void> {
   muted = nextMuted;
   howler?.mute(muted);
   await ensureAudio();
+  startAmbient();
 }
 
 export function setAudioMuted(next: boolean): void {

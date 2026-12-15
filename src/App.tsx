@@ -11,7 +11,7 @@ import {
   preloadImages,
 } from './book/assets';
 import { buildBook, type BuiltBook } from './book/buildBook';
-import { createBookViewer, folioAppearance } from './book/folio';
+import { createBookViewer, folioAppearance, prefetchBookViewer } from './book/folio';
 import { paintClosing, paintDedication } from './book/paintMatter';
 import { playPageTurn, setAudioMuted, unlockAudio } from './book/audio';
 import { Intro } from './components/Intro';
@@ -147,6 +147,7 @@ export default function App() {
   const markOpened = useCallback((advance: boolean) => {
     if (openedRef.current) return;
     openedRef.current = true;
+    performance.mark('book:opened');
     setOpened(true);
     if (advance) viewerRef.current?.next();
     viewerRef.current?.element.focus({ preventScroll: true });
@@ -197,6 +198,7 @@ export default function App() {
   }, [markOpened]);
 
   const choosePov = useCallback((next: PovId) => {
+    performance.mark('book:pov-chosen');
     setPov(next);
     setProgress(4);
     setLoaderGone(false);
@@ -224,6 +226,8 @@ export default function App() {
   // Carga la historia elegida, sus imágenes y la maqueta.
   useEffect(() => {
     if (!pov || !bootstrap.meta) return;
+    // El visor es el chunk más pesado: se descarga mientras se pintan las páginas.
+    prefetchBookViewer();
     const meta = bootstrap.meta;
     let cancelled = false;
     const advance = (value: number): void => {
@@ -256,6 +260,7 @@ export default function App() {
         if (cancelled) return;
         builtRef.current = builtBook;
         setBuilt(builtBook);
+        performance.mark('book:book-built');
         advance(72);
       } catch (loadError) {
         if (cancelled) return;
@@ -292,6 +297,7 @@ export default function App() {
         viewerRef.current = viewer;
         lastTargetRef.current = viewer.state.spread;
         setView(viewer.state);
+        performance.mark('book:viewer-ready');
         setProgress((current) => Math.max(current, 96));
 
         frames.push(
@@ -299,6 +305,7 @@ export default function App() {
             frames.push(
               requestAnimationFrame(() => {
                 if (cancelled) return;
+                performance.mark('book:ready');
                 setProgress(100);
                 setPhase('ready');
               }),
@@ -507,7 +514,7 @@ export default function App() {
   );
 
   return (
-    <div className="relative min-h-[100dvh]">
+    <div className="relative min-h-viewport">
       <div
         className="book-stage"
         aria-busy={phase === 'choose' || phase === 'loading'}

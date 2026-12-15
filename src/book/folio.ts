@@ -48,12 +48,40 @@ export function folioAppearance(book: BuiltBook, shadows: boolean): FolioAppeara
   };
 }
 
+type CreateFolio = (typeof import('postext-folio'))['createFolio'];
+
+let folioLoader: Promise<CreateFolio> | null = null;
+
+// Se guarda el import desempaquetado para que el bundler pueda eliminar del
+// chunk lo que el visor no usa; un segundo import() del namespace lo impediría.
+function loadFolio(): Promise<CreateFolio> {
+  if (!folioLoader) {
+    folioLoader = import('postext-folio')
+      .then((module) => {
+        performance.mark('book:folio-loaded');
+        return module.createFolio;
+      })
+      .catch((error) => {
+        folioLoader = null;
+        throw error;
+      });
+  }
+  return folioLoader;
+}
+
+/** Empieza a descargar el visor antes de que el libro esté pintado. */
+export function prefetchBookViewer(): void {
+  void loadFolio().catch(() => {
+    // El error real se mostrará al montar el visor.
+  });
+}
+
 export async function createBookViewer(
   host: HTMLElement,
   book: BuiltBook,
   callbacks: ViewerCallbacks,
 ): Promise<FolioViewer> {
-  const { createFolio } = await import('postext-folio');
+  const createFolio = await loadFolio();
   const reduced = prefersReducedMotion();
   const hardware = !reduced && supportsWebgl2();
   const flat = !reduced && !hardware ? createFlatTurn(host, book) : null;

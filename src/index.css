@@ -15,6 +15,8 @@ body,
 }
 
 html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   scrollbar-gutter: stable;
 }
 
@@ -35,6 +37,12 @@ body.is-reading {
 
 body.is-loading {
   overflow: hidden;
+}
+
+/* Safari anterior a 15.4 no entiende dvh: primero vh y luego dvh. */
+.min-h-viewport {
+  min-height: 100vh;
+  min-height: 100dvh;
 }
 
 ::selection {
@@ -244,7 +252,8 @@ a:focus-visible,
     bottom: 0;
     width: auto;
     transform: none;
-    padding: 0 1.5rem calc(1.25rem + env(safe-area-inset-bottom));
+    padding: 0 max(1.5rem, env(safe-area-inset-right)) calc(1.25rem + env(safe-area-inset-bottom))
+      max(1.5rem, env(safe-area-inset-left));
   }
 
   .scroll-track {
@@ -281,6 +290,18 @@ a:focus-visible,
   pointer-events: none;
 }
 
+.pov-content {
+  padding: max(3rem, env(safe-area-inset-top)) max(1.25rem, env(safe-area-inset-right))
+    max(3rem, env(safe-area-inset-bottom)) max(1.25rem, env(safe-area-inset-left));
+}
+
+@media (min-width: 640px) {
+  .pov-content {
+    padding-left: max(2rem, env(safe-area-inset-left));
+    padding-right: max(2rem, env(safe-area-inset-right));
+  }
+}
+
 .pov-option {
   animation: pov-option-in 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
@@ -306,6 +327,7 @@ a:focus-visible,
   inset: 0 0 auto 0;
   z-index: 30;
   pointer-events: none;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
   background: linear-gradient(
     to bottom,
     rgba(22, 7, 11, 0.9),
@@ -319,6 +341,7 @@ a:focus-visible,
   inset: auto 0 0 0;
   z-index: 30;
   pointer-events: none;
+  padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   background: linear-gradient(
     to top,
     rgba(22, 7, 11, 0.92),
