@@ -132,6 +132,7 @@ export function buildBook(
         chapterStart: planned.chapterStart,
         firstTextOfChapter: planned.firstTextOfChapter,
         pageNumber: planned.contentNumber,
+        green: planned.part !== undefined,
       };
       const image = page.type === 'image' ? images.get(page.src) ?? null : null;
       paintContentPage(canvas, page, context, image);

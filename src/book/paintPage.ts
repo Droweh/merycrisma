@@ -11,6 +11,7 @@ import {
   PAGE_MARGIN_X,
   PAGE_WIDTH,
   paintPaper,
+  PART_GREEN,
   prepareCanvas,
   romanNumeral,
   WINE,
@@ -29,6 +30,12 @@ export interface PagePaintingContext {
   chapterStart: boolean;
   firstTextOfChapter: boolean;
   pageNumber: number;
+  /** La página pertenece a una parte: capitulares en verde. */
+  green: boolean;
+}
+
+export function dropCapColor(green: boolean): string {
+  return green ? PART_GREEN : WINE;
 }
 
 export class PageOverflowError extends Error {}
@@ -214,7 +221,7 @@ function drawTextPage(
   if (wantsDropCap) {
     const capFontSize = Math.round(chosenLineHeight * 2.2);
     ctx.font = font(capFontSize, 600);
-    ctx.fillStyle = WINE;
+    ctx.fillStyle = dropCapColor(context.green);
     ctx.textAlign = 'left';
     ctx.fillText(dropCapLetter, PAGE_MARGIN_X, baseline + chosenLineHeight);
     // Un toque de tinta clara en el interior de la capitular.

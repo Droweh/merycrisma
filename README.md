@@ -24,7 +24,7 @@ Hecho con React 18, Vite, TypeScript, Three.js y la librería [postext-folio](ht
 - También puedes usar los botones del HUD, las flechas del teclado, `PageUp`/`PageDown`, `Home` y `End`.
 - `M` silencia o activa el sonido. El estado se recuerda entre visitas.
 - La música ambiental empieza tras el primer gesto (los navegadores no permiten audio automático).
-- Al entrar en la **Parte II** aparece su portadilla en papel crema, el HUD, el fondo de la escena y el marco del libro se tiñen de verde, y la música cambia con un fundido; al volver a la Parte I, a las tapas o al cierre recuperan el vino, el fondo original y la música de vino.
+- Al entrar en la **Parte II** aparece su portadilla en papel crema, el HUD, el fondo de la escena y el marco del libro se tiñen de verde, las capitulares de sus capítulos pasan a verde, y la música cambia con un fundido; al volver a la Parte I, a las tapas o al cierre recuperan el vino, el fondo original y la música de vino.
 
 ## Personalizarlo
 
@@ -79,7 +79,7 @@ Este es un párrafo. Una línea en blanco separa párrafos.
 Reglas:
 
 - Una línea que empieza por `#` abre un capítulo. El número de capítulo lo pone la app; escribe solo el título (`# El comienzo`, no `# Capítulo I`).
-- Una línea que empieza por `##` abre una parte (`## Parte II`): añade una portadilla en página recto y asigna los capítulos siguientes a esa parte hasta el próximo `##`. La portadilla y toda su parte tiñen de verde el HUD, el fondo de la escena y el marco del libro, y cambian la música.
+- Una línea que empieza por `##` abre una parte (`## Parte II`): añade una portadilla en página recto y asigna los capítulos siguientes a esa parte hasta el próximo `##`. La portadilla y toda su parte tiñen de verde el HUD, el fondo de la escena, el marco del libro y las capitulares de capítulo, y cambian la música.
 - Una línea con `---` separa páginas dentro del capítulo.
 - Una línea en blanco separa párrafos.
 - Una página que solo tenga líneas con `>` será una cita. La última línea `> — Firma` es la atribución.
@@ -133,7 +133,7 @@ Otros comandos:
 
 ```bash
 npm run typecheck        # TypeScript estricto
-npm test                 # Vitest: validación, Markdown, maquetación, partes, HUD, aspecto del folio, tipografía, iOS estático y memoria de canvas
+npm test                 # Vitest: validación, Markdown, maquetación, partes, HUD, capitulares, aspecto del folio, tipografía, iOS estático y memoria de canvas
 npm run build            # build de producción en dist/ (incluye typecheck)
 npm run preview          # sirve dist/ en local
 npm run test:budgets     # requiere build previo; valida tamaños de dist/

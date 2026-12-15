@@ -11,6 +11,8 @@ export const BODY_FONT = 'Cormorant Garamond';
 export const INK = '#35241f';
 export const INK_SOFT = '#5a4237';
 export const WINE = '#5a1f2b';
+/** El verde de la Parte II; lo usan las capitulares de sus capítulos. */
+export const PART_GREEN = '#12351f';
 export const GOLD = '#b58a48';
 export const GOLD_LIGHT = '#ecd49a';
 export const PAPER = '#fbf4e6';

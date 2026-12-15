@@ -37,8 +37,8 @@ Anota al empezar: modelo, versión de iOS/Safari, si es HTTPS y si el dispositiv
 - [ ] En vertical y horizontal, la pantalla de POV y la portada respetan notch/Dynamic Island y la barra inferior: texto y botones no quedan tapados por el home indicator ni por la barra de Safari.
 - [ ] **Comenzar a leer** y deslizar hacia abajo sobre la portada abren el libro; la portada no desaparece antes de tiempo ni queda scroll pendiente.
 - [ ] Al abrir, el HUD superior e inferior está dentro de la zona segura; título, etiqueta de página, porcentaje y botones Anterior/Siguiente no se solapan con la barra de Safari.
-- [ ] En la portadilla **Parte II** y en todos los capítulos de esa parte (hasta `Interludio 2`) el HUD, el fondo de la escena y el marco/tapa del libro se tiñen de verde; en la Parte I, tapas, guardas, dedicatoria y cierre vuelven a vino/dorado. Las páginas interiores mantienen el papel crema.
-- [ ] El HUD verde, el fondo y la tapa mantienen contraste legible en título, etiqueta, porcentaje y botones; con **Reducir movimiento** el cambio de color es inmediato, sin transición.
+- [ ] En la portadilla **Parte II** y en todos los capítulos de esa parte (hasta `Interludio 2`) el HUD, el fondo de la escena y el marco/tapa del libro se tiñen de verde, y las capitulares de capítulo pasan de vino a verde; en la Parte I, tapas, guardas, dedicatoria y cierre vuelven a vino/dorado. Las páginas interiores mantienen el papel crema.
+- [ ] Sin las bandas de degradado del HUD, título, etiqueta, porcentaje y botones siguen legibles sobre la escena y sobre las páginas claras (llevan sombra propia); el HUD verde y el fondo mantienen contraste; con **Reducir movimiento** el cambio de color es inmediato, sin transición.
 - [ ] Rotar vertical ↔ horizontal en la portada y durante la lectura: el libro se recoloca (página suelta o pliego según el ancho del visor), no hay scroll horizontal, no se cortan botones ni queda una página en blanco; al volver a vertical todo sigue centrado.
 - [ ] Con el texto grande de iOS activado, títulos y etiquetas del HUD siguen siendo legibles y no desbordan la pantalla.
 
@@ -76,7 +76,7 @@ Anota al empezar: modelo, versión de iOS/Safari, si es HTTPS y si el dispositiv
 
 ## Qué cubre la automatización
 
-- `npm test`: validación de las dos historias y sus dos partes, Markdown, maquetación, tipografía, HUD vino/verde, aspecto verde del folio (tapa y escritorio), comprobaciones estáticas iOS (`100vh`/`100dvh`, `viewport-fit=cover`, `safe-area-inset-*`, `-webkit-text-size-adjust`), existencia de imágenes y presupuesto de memoria de canvas.
+- `npm test`: validación de las dos historias y sus dos partes, Markdown, maquetación, tipografía, HUD vino/verde, aspecto verde del folio (tapa y escritorio), capitulares vino/verde, comprobaciones estáticas iOS (`100vh`/`100dvh`, `viewport-fit=cover`, `safe-area-inset-*`, `-webkit-text-size-adjust`), existencia de imágenes y presupuesto de memoria de canvas.
 - `npm run test:budgets` (tras `npm run build`): tamaños de `dist/` (JS/CSS inicial gzip, chunk diferido de `postext-folio`, Howler, WASM de HarfBuzz, fuentes, ambos audios ambientales, sonido de página e imágenes).
 - `npm run test:e2e` (Playwright):
   - `smoke.spec.ts`: POV → carga → apertura, marcas de rendimiento, fuentes, audio antes/después del primer gesto, paso siguiente/anterior, persistencia de silencio, sin desbordamiento horizontal, objetivos táctiles ≥44 px, página suelta vs pliego, navegación por teclado hasta ilustración inicial y cierre. En WebKit usa el giro WebGL por defecto; en Chromium fuerza el giro plano 2D porque el WebGL por software de un Chromium headless sin GPU no es representativo y tarda segundos por fotograma.

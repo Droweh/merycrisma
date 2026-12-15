@@ -68,17 +68,21 @@ test.describe('Parte II', () => {
 
     const colors = await page.evaluate(() => {
       const top = document.querySelector('.hud-top')!;
-      const label = top.querySelector('.hud-label')!;
-      const overlay = getComputedStyle(top, '::after');
+      const bottom = document.querySelector('.hud-bottom')!;
+      const band = (element: Element, pseudo: string) =>
+        getComputedStyle(element, pseudo).backgroundImage;
       return {
-        label: getComputedStyle(label).color,
-        overlayOpacity: overlay.opacity,
-        overlay: overlay.backgroundImage,
+        label: getComputedStyle(top.querySelector('.hud-label')!).color,
+        bands: [
+          band(top, '::before'),
+          band(top, '::after'),
+          band(bottom, '::before'),
+          band(bottom, '::after'),
+        ],
       };
     });
     expect(colors.label).toContain('201, 226, 152');
-    expect(colors.overlayOpacity).toBe('1');
-    expect(colors.overlay).toContain('6, 26, 16');
+    expect(colors.bands).toEqual(['none', 'none', 'none', 'none']);
 
     await expect
       .poll(

@@ -344,8 +344,9 @@ a:focus-visible,
   }
 }
 
-/* HUD: los degradados oscuros mantienen el contraste sobre el escritorio.
-   En la Parte II la paleta vira a verde; las páginas conservan su papel. */
+/* HUD: sin bandas de degradado sobre la escena; los textos y botones llevan
+   su propia sombra o fondo para no perder contraste. En la Parte II la
+   paleta vira a verde; las páginas conservan su papel. */
 .hud-top,
 .hud-bottom {
   --hud-title: #fbf5e9;
@@ -396,64 +397,20 @@ a:focus-visible,
   padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 
-.hud-top::before,
-.hud-top::after,
-.hud-bottom::before,
-.hud-bottom::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  transition: opacity 450ms ease;
-}
-
-.hud-top::before {
-  background: linear-gradient(
-    to bottom,
-    rgba(22, 7, 11, 0.9),
-    rgba(22, 7, 11, 0.52) 58%,
-    transparent
-  );
-}
-
-.hud-bottom::before {
-  background: linear-gradient(
-    to top,
-    rgba(22, 7, 11, 0.92),
-    rgba(22, 7, 11, 0.58) 58%,
-    transparent
-  );
-}
-
-.hud-top::after {
-  background: linear-gradient(
-    to bottom,
-    rgba(6, 26, 16, 0.9),
-    rgba(6, 26, 16, 0.52) 58%,
-    transparent
-  );
-  opacity: 0;
-}
-
-.hud-bottom::after {
-  background: linear-gradient(
-    to top,
-    rgba(6, 26, 16, 0.92),
-    rgba(6, 26, 16, 0.58) 58%,
-    transparent
-  );
-  opacity: 0;
-}
-
-.hud-top.hud-verde::after,
-.hud-bottom.hud-verde::after {
-  opacity: 1;
-}
-
 .hud-top > div,
 .hud-bottom > div {
   position: relative;
   z-index: 1;
+}
+
+.hud-title,
+.hud-label,
+.hud-accent,
+.hud-dim,
+.hud-dimmer {
+  text-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.75),
+    0 0 10px rgba(0, 0, 0, 0.45);
 }
 
 .hud-title {
@@ -491,11 +448,13 @@ a:focus-visible,
 
 .hud-track {
   background-color: var(--hud-track);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
   transition: background-color 450ms ease;
 }
 
 .hud-fill {
   background-color: var(--hud-fill);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
 }
 
 .hud-button {
@@ -605,10 +564,6 @@ a:focus-visible,
   .pressable,
   .loader-line,
   .intro-space,
-  .hud-top::before,
-  .hud-top::after,
-  .hud-bottom::before,
-  .hud-bottom::after,
   .hud-title,
   .hud-label,
   .hud-accent,

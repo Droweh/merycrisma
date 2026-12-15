@@ -58,7 +58,7 @@ Cada archivo de historia es Markdown, pero solo se usan unas pocas marcas. No ha
 
 - Una línea que empieza por `##` abre una parte nueva: inserta una portadilla con ese título en página recto (añade un blanco antes si hace falta) y asigna los capítulos `#` siguientes a esa parte hasta el próximo `##`.
 - La portadilla no cuenta como capítulo ni altera la numeración romana de los capítulos.
-- En la portadilla y en toda su parte el HUD, el fondo de la escena y el marco del libro se tiñen de verde, y suena la música verde; al volver a la parte anterior o llegar al cierre recuperan el vino y la música original. Las páginas interiores conservan siempre el papel crema.
+- En la portadilla y en toda su parte el HUD, el fondo de la escena, el marco del libro y las capitulares de capítulo se tiñen de verde, y suena la música verde; al volver a la parte anterior o llegar al cierre recuperan el vino y la música original. Las páginas interiores conservan siempre el papel crema.
 - No hace falta repetir `##` en cada capítulo de la misma parte: solo cuando empiece otra parte.
 
 ### Página
