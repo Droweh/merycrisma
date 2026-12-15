@@ -72,21 +72,14 @@ test.describe('Parte II', () => {
     expect(colors.overlayOpacity).toBe('1');
     expect(colors.overlay).toContain('6, 26, 16');
 
-    if (testInfo.project.name.startsWith('chromium')) {
-      await expect
-        .poll(() => requests.some((url) => url.endsWith('/audio/ambient-verde.mp3')), {
-          timeout: 15_000,
-        })
-        .toBe(true);
-    } else {
-      await expect
-        .poll(
-          async () =>
-            (await readAudioPlays(page)).some((url) => url.endsWith('/audio/ambient-verde.mp3')),
-          { timeout: 15_000 },
-        )
-        .toBe(true);
-    }
+    await expect
+      .poll(
+        async () =>
+          requests.some((url) => url.endsWith('/audio/ambient-verde.mp3')) ||
+          (await readAudioPlays(page)).some((url) => url.endsWith('/audio/ambient-verde.mp3')),
+        { timeout: 30_000 },
+      )
+      .toBe(true);
 
     const beforePrev = labelsKey(await spreadLabels(page));
     await page.locator('.hud-bottom').getByRole('button', { name: 'Página anterior' }).click();

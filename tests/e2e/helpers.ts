@@ -44,12 +44,12 @@ export async function openPov(page: Page): Promise<void> {
   await expect(page.locator('[data-pov="hombre"]')).toBeVisible();
 }
 
-export async function waitForReady(page: Page): Promise<void> {
-  await expect(page.locator('.intro-action')).toBeVisible({ timeout: 90_000 });
+export async function waitForReady(page: Page, timeout = 90_000): Promise<void> {
+  await expect(page.locator('.intro-action')).toBeVisible({ timeout });
   await page.waitForFunction(
     () => performance.getEntriesByType('mark').some((mark) => mark.name === 'book:ready'),
     undefined,
-    { timeout: 90_000 },
+    { timeout },
   );
   await expect(page.locator('.postext-folio')).toBeVisible();
 }

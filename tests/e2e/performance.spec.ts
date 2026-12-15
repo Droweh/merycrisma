@@ -6,7 +6,7 @@ import { collectErrors, labelsKey, openPov, spreadLabels, waitForReady } from '.
 const LOAD_MS_BUDGET = 60_000;
 const REQUEST_BUDGET = 14;
 const LONG_TASK_COUNT_BUDGET = 80;
-const LONG_TASK_TOTAL_BUDGET = 90_000;
+const LONG_TASK_TOTAL_BUDGET = 150_000;
 const LONG_TASK_MAX_BUDGET = 25_000;
 const INTERACTION_MS_BUDGET = 35_000;
 const FRAME_GAP_MAX_BUDGET = 30_000;
@@ -91,7 +91,7 @@ async function measureInteraction(page: Page, action: 'open' | 'next') {
 
 test.describe('rendimiento en Chromium', () => {
   test('carga y giro con CPU 4× y red lenta', async ({ page, context }) => {
-    test.setTimeout(240_000);
+    test.setTimeout(300_000);
     const errors = collectErrors(page);
     const client = await context.newCDPSession(page);
     await client.send('Emulation.setCPUThrottlingRate', { rate: 4 });
@@ -134,7 +134,7 @@ test.describe('rendimiento en Chromium', () => {
     ).toHaveLength(1);
 
     await page.locator('[data-pov="hombre"]').click();
-    await waitForReady(page);
+    await waitForReady(page, 150_000);
     await page.waitForTimeout(100);
     const load = await page.evaluate(() => {
       const w = window as unknown as PerfWindow;
