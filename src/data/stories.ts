@@ -18,8 +18,11 @@ export const POV_OPTIONS: readonly PovOption[] = [
     label: 'POV hombre',
     hint: 'La historia contada por él',
   },
-  // shortcut: POV mujer oculto mientras mujer.md sea plantilla; vuelve a
-  // añadirlo aquí cuando la historia esté escrita.
+  {
+    id: 'mujer',
+    label: 'POV mujer',
+    hint: 'La historia contada por ella',
+  },
 ];
 
 const STORIES: Record<PovId, { source: string; file: string }> = {
