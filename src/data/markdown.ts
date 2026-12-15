@@ -1,4 +1,4 @@
-import type { ChapterData, PageData } from './types';
+import type { ChapterData, ImagePageData, PageData } from './types';
 
 class StoryMarkdownError extends Error {}
 
@@ -45,6 +45,17 @@ function paragraphs(lines: string[]): string {
   return blocks.join('\n\n');
 }
 
+function imagePage(match: RegExpExecArray): ImagePageData {
+  const alt = plainText(match[1]);
+  const caption = plainText(match[3] ?? match[4] ?? '');
+  return {
+    type: 'image',
+    src: match[2],
+    alt: alt || undefined,
+    caption: caption || undefined,
+  };
+}
+
 function pageFromLines(
   lines: string[],
   file: string,
@@ -87,14 +98,7 @@ function pageFromLines(
         'la imagen debe escribirse así: ![descripción](/images/foto.jpg "pie de foto")',
       );
     }
-    const alt = plainText(match[1]);
-    const caption = plainText(match[3] ?? match[4] ?? '');
-    return {
-      type: 'image',
-      src: match[2],
-      alt: alt || undefined,
-      caption: caption || undefined,
-    };
+    return imagePage(match);
   }
 
   if (visible.some((line) => line.startsWith('>'))) {
@@ -130,6 +134,7 @@ export function parseStoryMarkdown(source: string, file: string): ChapterData[] 
   let pages: PageData[] = [];
   let pageLines: string[] = [];
   let pageStart = 1;
+  let openingImage: ImagePageData | null = null;
 
   const finishPage = (lineNumber: number): void => {
     if (pageLines.every((line) => !line.trim())) {
@@ -175,6 +180,21 @@ export function parseStoryMarkdown(source: string, file: string): ChapterData[] 
 
     if (!hasChapter) {
       if (!trimmed) return;
+      if (trimmed.startsWith('![')) {
+        if (openingImage) {
+          fail(file, lineNumber, 'solo se admite una imagen antes del primer capítulo');
+        }
+        const match = IMAGE.exec(trimmed);
+        if (!match) {
+          fail(
+            file,
+            lineNumber,
+            'la imagen de apertura debe escribirse así: ![descripción](/images/foto.jpg "pie de foto")',
+          );
+        }
+        openingImage = imagePage(match);
+        return;
+      }
       fail(file, lineNumber, 'el texto debe empezar con un capítulo: usa # Título');
     }
 
@@ -186,5 +206,6 @@ export function parseStoryMarkdown(source: string, file: string): ChapterData[] 
   if (chapters.length === 0) {
     fail(file, 1, 'no hay capítulos: empieza con una línea como # El comienzo');
   }
+  if (openingImage) chapters[0].openingImage = openingImage;
   return chapters;
 }

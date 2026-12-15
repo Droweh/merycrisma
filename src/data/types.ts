@@ -16,6 +16,8 @@ export interface BookData extends BookMeta {
 export interface ChapterData {
   title: string;
   pages: PageData[];
+  /** Ilustración que ocupa la página izquierda frente a la apertura. */
+  openingImage?: ImagePageData;
 }
 
 export type PageData = TextPageData | ImagePageData | QuotePageData;

@@ -343,6 +343,57 @@ function drawImagePlaceholder(
   ctx.restore();
 }
 
+function drawImagePlate(
+  ctx: CanvasRenderingContext2D,
+  image: HTMLImageElement | null,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+): void {
+  const padding = 16;
+  ctx.save();
+  ctx.shadowColor = 'rgba(50, 26, 20, 0.22)';
+  ctx.shadowBlur = 24;
+  ctx.shadowOffsetY = 10;
+  ctx.fillStyle = '#fffaf0';
+  ctx.fillRect(x - padding, y - padding, width + padding * 2, height + padding * 2);
+  ctx.restore();
+  ctx.strokeStyle = 'rgba(181, 138, 72, 0.75)';
+  ctx.lineWidth = 1.4;
+  ctx.strokeRect(
+    x - padding + 7,
+    y - padding + 7,
+    width + padding * 2 - 14,
+    height + padding * 2 - 14,
+  );
+
+  if (image) {
+    ctx.drawImage(image, x, y, width, height);
+  } else {
+    drawImagePlaceholder(ctx, x, y, width, height);
+  }
+}
+
+function drawImageCaption(
+  ctx: CanvasRenderingContext2D,
+  caption: string,
+  captionY: number,
+): void {
+  ctx.fillStyle = INK_SOFT;
+  ctx.font = font(27, 400, true);
+  let lines = wrapPlainText(caption, 700, (text) => ctx.measureText(text).width);
+  if (lines.length > 2) {
+    ctx.font = font(24, 400, true);
+    lines = wrapPlainText(caption, 700, (text) => ctx.measureText(text).width);
+  }
+  ctx.textAlign = 'center';
+  lines.slice(0, 3).forEach((line, index) => {
+    ctx.fillText(line, PAGE_WIDTH / 2, captionY + index * 36);
+  });
+  drawOrnament(ctx, PAGE_WIDTH / 2, captionY + Math.min(lines.length, 3) * 36 + 4, 90);
+}
+
 function drawImagePage(
   canvas: HTMLCanvasElement,
   page: ImagePageData,
@@ -376,49 +427,44 @@ function drawImagePage(
   const x = (PAGE_WIDTH - frameWidth) / 2;
   const y = top + Math.max(0, (maxFrameHeight - frameHeight) / 2);
 
-  ctx.save();
-  ctx.shadowColor = 'rgba(50, 26, 20, 0.22)';
-  ctx.shadowBlur = 24;
-  ctx.shadowOffsetY = 10;
-  ctx.fillStyle = '#fffaf0';
-  ctx.fillRect(x - padding, y - padding, frameWidth + padding * 2, frameHeight + padding * 2);
-  ctx.restore();
-  ctx.strokeStyle = 'rgba(181, 138, 72, 0.75)';
-  ctx.lineWidth = 1.4;
-  ctx.strokeRect(
-    x - padding + 7,
-    y - padding + 7,
-    frameWidth + padding * 2 - 14,
-    frameHeight + padding * 2 - 14,
-  );
-
-  if (image) {
-    ctx.drawImage(image, x, y, frameWidth, frameHeight);
-  } else {
-    drawImagePlaceholder(ctx, x, y, frameWidth, frameHeight);
-  }
+  drawImagePlate(ctx, image, x, y, frameWidth, frameHeight);
 
   if (page.caption) {
-    ctx.fillStyle = INK_SOFT;
-    ctx.font = font(27, 400, true);
-    const captionY = y + frameHeight + padding + 56;
-    let lines = wrapPlainText(page.caption, 700, (text) =>
-      ctx.measureText(text).width,
-    );
-    if (lines.length > 2) {
-      ctx.font = font(24, 400, true);
-      lines = wrapPlainText(page.caption, 700, (text) =>
-        ctx.measureText(text).width,
-      );
-    }
-    ctx.textAlign = 'center';
-    lines.slice(0, 3).forEach((line, index) => {
-      ctx.fillText(line, PAGE_WIDTH / 2, captionY + index * 36);
-    });
-    drawOrnament(ctx, PAGE_WIDTH / 2, captionY + Math.min(lines.length, 3) * 36 + 4, 90);
+    drawImageCaption(ctx, page.caption, y + frameHeight + padding + 56);
   }
 
   drawPageNumber(ctx, context.pageNumber);
+}
+
+/** Ilustración a plana de la página izquierda, frente a la apertura del
+ *  capítulo: sin encabezado ni folio. */
+export function paintOpeningImage(
+  canvas: HTMLCanvasElement,
+  page: ImagePageData,
+  image: HTMLImageElement | null,
+): void {
+  const ctx = prepareCanvas(canvas);
+  paintPaper(ctx);
+
+  const maxFrameWidth = 780;
+  const maxFrameHeight = 980;
+  let frameWidth = maxFrameWidth;
+  let frameHeight = maxFrameHeight;
+  if (image && image.naturalWidth > 0 && image.naturalHeight > 0) {
+    const scale = Math.min(
+      maxFrameWidth / image.naturalWidth,
+      maxFrameHeight / image.naturalHeight,
+    );
+    frameWidth = image.naturalWidth * scale;
+    frameHeight = image.naturalHeight * scale;
+  }
+  const x = (PAGE_WIDTH - frameWidth) / 2;
+  const y = (PAGE_HEIGHT - frameHeight) / 2;
+  drawImagePlate(ctx, image, x, y, frameWidth, frameHeight);
+
+  if (page.caption) {
+    drawImageCaption(ctx, page.caption, y + frameHeight + 16 + 56);
+  }
 }
 
 export function paintContentPage(

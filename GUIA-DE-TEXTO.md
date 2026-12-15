@@ -54,7 +54,7 @@ o
 - Una línea que empieza por `#` o `##` abre un capítulo. Las dos formas hacen lo mismo: el nivel no crea subsecciones.
 - La app pone el número (`Capítulo I`, `Capítulo II`…). Escribe solo el título, nunca `# Capítulo I`.
 - Un capítulo empieza siempre en página nueva. No hace falta poner `---` antes.
-- Si el capítulo quedaría en una página izquierda, la app añade una página en blanco para que empiece a la derecha, como en un libro impreso.
+- Si el capítulo quedaría en una página izquierda, la app añade una página en blanco (o la ilustración de apertura, si la hay) para que empiece a la derecha, como en un libro impreso.
 
 ### Página
 
@@ -105,6 +105,18 @@ Segunda página.
 - Mejor horizontal: 3:2 o 4:3, con al menos 1500 px de ancho. Las verticales también entran, pero se ven más pequeñas. No se recortan: se ajustan enteras.
 - El pie imprime como máximo tres líneas; si es más largo, se corta. Una o dos líneas es lo ideal.
 
+### Imagen de apertura
+
+```md
+![Retrato de Demetrio](/images/demetrio.jpg)
+
+# Las manos
+```
+
+- Una imagen sola antes del primer `#` se convierte en la ilustración de la página izquierda que queda frente a la primera página del capítulo.
+- Solo se admite una, y solo antes del primer capítulo.
+- No lleva folio ni encabezado. El pie entre comillas se imprime debajo, igual que en una página de imagen normal.
+
 ### Comentarios
 
 ```md
@@ -118,7 +130,7 @@ Los comentarios HTML se ignoran. Van bien para dejar recordatorios dentro del ar
 - Negritas, cursivas, enlaces, listas y tablas: no se renderizan. Los asteriscos de énfasis se limpian para que no aparezcan sueltos, pero no esperes estilos.
 - `###`, `####`… no abren capítulos. Usa solo `#` o `##`.
 - No empieces una línea normal con `#`, `>`, `![` o `---`: la app lo interpretará como capítulo, cita, imagen o salto de página.
-- No escribas texto antes del primer capítulo. El archivo debe empezar por un capítulo (los comentarios y las líneas en blanco sí se permiten).
+- No escribas texto antes del primer capítulo. El archivo debe empezar por un capítulo o por la imagen de apertura (los comentarios y las líneas en blanco sí se permiten).
 
 ## 3. Ejemplo completo
 

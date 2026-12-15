@@ -241,6 +241,7 @@ export default function App() {
 
         const imagePaths: string[] = [];
         for (const chapter of data.chapters) {
+          if (chapter.openingImage) imagePaths.push(chapter.openingImage.src);
           for (const page of chapter.pages) {
             if (page.type === 'image') imagePaths.push(page.src);
           }

@@ -46,6 +46,24 @@ describe('planPages', () => {
     expect(plan.pages[3].kind).toBe('blank');
   });
 
+  it('la ilustración de apertura ocupa la página izquierda del primer capítulo', () => {
+    const book = bookWith([2, 2]);
+    book.chapters[0].openingImage = {
+      type: 'image',
+      src: '/images/retrato.jpg',
+      alt: 'Retrato',
+    };
+    const plan = planPages(book);
+    expect(plan.pages[3]).toEqual({ kind: 'openingImage', chapterIndex: 0 });
+    expect(plan.pages[4].kind).toBe('content');
+    expect(plan.pages.filter((page) => page.kind === 'content')[0]).toMatchObject({
+      chapterIndex: 0,
+      pageIndex: 0,
+      chapterStart: true,
+    });
+    expect(plan.contentCount).toBe(4);
+  });
+
   it('la contraportada siempre es la última página y el total es par', () => {
     for (const counts of [[1], [2, 2], [3, 2, 4], [5, 1, 3]]) {
       const plan = planPages(bookWith(counts));

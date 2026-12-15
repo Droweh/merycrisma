@@ -58,6 +58,20 @@ describe('parseStoryMarkdown', () => {
     });
   });
 
+  it('usa una imagen suelta antes del primer capítulo como apertura', () => {
+    const chapters = parseStoryMarkdown(
+      '![Retrato](/images/retrato.jpg "Demetrio")\n\n# Las manos\n\nTexto.',
+      'prueba.md',
+    );
+    expect(chapters[0].openingImage).toEqual({
+      type: 'image',
+      src: '/images/retrato.jpg',
+      alt: 'Retrato',
+      caption: 'Demetrio',
+    });
+    expect(chapters[0].pages).toEqual([{ type: 'text', content: 'Texto.' }]);
+  });
+
   it('acepta las dos historias del proyecto', () => {
     for (const [source, file] of [
       [hombre, 'hombre.md'],

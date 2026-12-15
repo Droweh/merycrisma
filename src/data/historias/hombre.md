@@ -2,6 +2,8 @@
 
 <!-- Las páginas están separadas por ---. Mueve los cortes si quieres otro ritmo. -->
 
+![Retrato de Demetrio, el escriba](/images/hombre-retrato.jpg)
+
 # Las manos
 
 Aulo nos alineó contra la pared del pórtico, junto al templo de Cástor, con los letreros colgados del cuello. El mío decía: ALEJANDRINO. SANO. NI LADRÓN NI FUGITIVO. No decía letrado. Le había pagado esa omisión con mi último anillo de bronce.

@@ -29,7 +29,13 @@ export interface ContentPage {
   contentNumber: number;
 }
 
-export type PlannedPage = MatterPage | ContentPage;
+/** La ilustración que ocupa la página izquierda frente a la apertura. */
+export interface OpeningImagePage {
+  kind: 'openingImage';
+  chapterIndex: number;
+}
+
+export type PlannedPage = MatterPage | OpeningImagePage | ContentPage;
 
 export interface PagePlan {
   pages: PlannedPage[];
@@ -50,8 +56,16 @@ export function planPages(data: BookData): PagePlan {
   let contentCount = 0;
 
   for (let chapterIndex = 0; chapterIndex < data.chapters.length; chapterIndex += 1) {
-    if (pages.length % 2 === 1) pages.push(matter('blank', 'chapter'));
     const chapter = data.chapters[chapterIndex];
+    // La ilustración de apertura ocupa el blanco de separación. El primer
+    // capítulo siempre lo necesita; en los demás no hay hueco para ella.
+    if (pages.length % 2 === 1) {
+      pages.push(
+        chapter.openingImage
+          ? { kind: 'openingImage', chapterIndex }
+          : matter('blank', 'chapter'),
+      );
+    }
 
     for (let pageIndex = 0; pageIndex < chapter.pages.length; pageIndex += 1) {
       const page = chapter.pages[pageIndex];

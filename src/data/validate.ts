@@ -1,4 +1,4 @@
-import type { BookData, BookMeta, ChapterData, PageData } from './types';
+import type { BookData, BookMeta, ChapterData, ImagePageData, PageData } from './types';
 
 class BookDataError extends Error {}
 
@@ -88,11 +88,20 @@ export function parseBookData(input: unknown, source = 'src/data/book.json'): Bo
     if (!Array.isArray(c.pages) || c.pages.length === 0) {
       fail(source, `${path}.pages`, 'debe ser una lista con al menos una página');
     }
+    let openingImage: ImagePageData | undefined;
+    if (c.openingImage !== undefined) {
+      const page = pageAt(c.openingImage, `${path}.openingImage`, source);
+      if (page.type !== 'image') {
+        fail(source, `${path}.openingImage`, 'debe ser una imagen');
+      }
+      openingImage = page;
+    }
     return {
       title: chapterTitle,
       pages: c.pages.map((page, pageIndex) =>
         pageAt(page, `${path}.pages[${pageIndex}]`, source),
       ),
+      openingImage,
     };
   });
 

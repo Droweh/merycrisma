@@ -5,6 +5,7 @@ import {
   altForPage,
   paintBlankPage,
   paintContentPage,
+  paintOpeningImage,
   type PagePaintingContext,
 } from './paintPage';
 import {
@@ -49,6 +50,8 @@ function metaFor(page: PlannedPage): PageMeta | undefined {
       return { label: 'El final' };
     case 'backCover':
       return { label: 'Contraportada' };
+    case 'openingImage':
+      return { label: 'Ilustración' };
     case 'blank':
       return undefined;
     case 'content':
@@ -79,6 +82,10 @@ function matterAlt(page: PlannedPage, data: BookData): string {
       }`.trim();
     case 'blank':
       return 'Página en blanco.';
+    case 'openingImage': {
+      const image = data.chapters[page.chapterIndex]?.openingImage;
+      return image?.alt ?? image?.caption ?? 'Ilustración de apertura.';
+    }
     case 'content':
       return '';
   }
@@ -118,6 +125,10 @@ export function buildBook(
       const image = page.type === 'image' ? images.get(page.src) ?? null : null;
       paintContentPage(canvas, page, context, image);
       alt = altForPage(page, context);
+    } else if (planned.kind === 'openingImage') {
+      const page = data.chapters[planned.chapterIndex].openingImage;
+      if (!page) throw new Error('El capítulo no tiene ilustración de apertura.');
+      paintOpeningImage(canvas, page, images.get(page.src) ?? null);
     } else {
       switch (planned.kind) {
         case 'frontCover':
