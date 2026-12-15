@@ -10,6 +10,7 @@ import type { BuiltBook } from './buildBook';
 export interface ViewerCallbacks {
   onChange: (state: FolioState) => void;
   onTarget: (state: FolioState) => void;
+  onLayout: () => void;
 }
 
 export function folioAppearance(book: BuiltBook, shadows: boolean): FolioAppearance {
@@ -69,6 +70,7 @@ export async function createBookViewer(
     appearance: folioAppearance(book, true),
     onChange: callbacks.onChange,
     onTarget: callbacks.onTarget,
+    onLayout: callbacks.onLayout,
   };
 
   return createFolio(host, options);

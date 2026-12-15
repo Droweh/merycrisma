@@ -1,11 +1,9 @@
 import type { ImagePageData, PageData, QuotePageData, TextPageData } from '../data/types';
 import {
-  drawHeart,
   drawOrnament,
   drawSpacedText,
   font,
   GOLD,
-  GOLD_LIGHT,
   INK,
   INK_SOFT,
   PAGE_BOTTOM,
@@ -31,7 +29,6 @@ export interface PagePaintingContext {
   chapterStart: boolean;
   firstTextOfChapter: boolean;
   pageNumber: number;
-  totalPages: number;
 }
 
 export class PageOverflowError extends Error {}
@@ -260,8 +257,11 @@ function drawQuotePage(
     drawRunningHeader(ctx, context.chapterTitle);
   }
 
-  // La cita se coloca ópticamente en el centro de la caja de texto.
-  const availableHeight = PAGE_BOTTOM - top - 40;
+  // La cita se coloca ópticamente en el centro de la caja de texto. El
+  // presupuesto descuenta la sangría superior y el pie (ornamento y firma)
+  // para que una cita larga no invada el número de página.
+  const quoteTop = 120;
+  const availableHeight = PAGE_BOTTOM - top - quoteTop - 80;
   const sizes = [46, 43, 40, 37, 34, 31];
   let lines: string[] = [];
   let chosen = 31;
@@ -293,7 +293,7 @@ function drawQuotePage(
 
   ctx.font = font(chosen, 400, true);
   ctx.fillStyle = INK;
-  let y = top + 120;
+  let y = top + quoteTop;
   for (const line of lines) {
     ctx.fillText(line, PAGE_WIDTH / 2, y);
     y += lineHeight;
@@ -441,37 +441,9 @@ export function paintContentPage(
   }
 }
 
-/** Pequeña página de cierre, sin numeración. */
-export function paintClosingPage(canvas: HTMLCanvasElement, signature?: string): void {
-  const ctx = prepareCanvas(canvas);
-  paintPaper(ctx);
-  drawOrnament(ctx, PAGE_WIDTH / 2, PAGE_HEIGHT / 2 - 30, 180);
-  ctx.textAlign = 'center';
-  ctx.fillStyle = INK_SOFT;
-  ctx.font = font(30, 400, true);
-  ctx.fillText('Gracias por leer hasta aquí.', PAGE_WIDTH / 2, PAGE_HEIGHT / 2 + 42);
-  if (signature) {
-    ctx.fillStyle = GOLD;
-    ctx.font = font(20, 500);
-    const lines = signature.split(/\n+/).filter(Boolean);
-    lines.forEach((line, index) => {
-      drawSpacedText(
-        ctx,
-        line.toUpperCase(),
-        PAGE_WIDTH / 2,
-        PAGE_HEIGHT / 2 + 108 + index * 28,
-        2,
-      );
-    });
-  }
-  drawHeart(ctx, PAGE_WIDTH / 2, PAGE_HEIGHT / 2 + 208, 22, 0.65);
-}
-
 export function paintBlankPage(canvas: HTMLCanvasElement): void {
   const ctx = prepareCanvas(canvas);
   paintPaper(ctx);
   ctx.fillStyle = 'rgba(181, 138, 72, 0.4)';
   drawOrnament(ctx, PAGE_WIDTH / 2, PAGE_HEIGHT / 2, 70);
 }
-
-export { GOLD_LIGHT, WINE };

@@ -35,6 +35,18 @@ describe('typography', () => {
     for (const line of lines) expect(line.length * 10).toBeLessThanOrEqual(80);
   });
 
+  it('no se queda en bucle con una sola letra más ancha que la línea', () => {
+    const layout = layoutParagraphs(['a'], {
+      maxWidth: 5,
+      measure: () => 10,
+      lineHeight: 20,
+      indent: 0,
+      paragraphGap: 0,
+    });
+    expect(layout.lines.map((line) => line.text)).toEqual(['a']);
+    expect(wrapPlainText('a', 5, () => 10)).toEqual(['a']);
+  });
+
   it('reduce el tamaño de letra hasta que el texto cabe de alto', () => {
     const paragraphs = ['una frase larga que necesita varias líneas para entrar'];
     const makeOptions = (size: number) => ({

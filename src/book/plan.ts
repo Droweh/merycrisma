@@ -78,6 +78,3 @@ export function planPages(data: BookData): PagePlan {
 
   return { pages, contentCount };
 }
-
-export const isCoverPage = (page: PlannedPage | undefined): boolean =>
-  page?.kind === 'frontCover' || page?.kind === 'backCover';

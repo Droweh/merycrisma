@@ -26,10 +26,8 @@ export interface PageMeta {
 export interface BuiltBook {
   data: BookData;
   pages: FolioPage[];
-  canvases: HTMLCanvasElement[];
   meta: Array<PageMeta | undefined>;
   totalSpreads: number;
-  contentCount: number;
   mobile: boolean;
   dedicationPageIndex: number;
   closingPageIndex: number;
@@ -96,7 +94,6 @@ export function buildBook(
   mobile: boolean,
 ): BuiltBook {
   const plan = planPages(data);
-  const canvases: HTMLCanvasElement[] = [];
   const pages: FolioPage[] = [];
   const meta: Array<PageMeta | undefined> = [];
   let dedicationIndex = -1;
@@ -117,7 +114,6 @@ export function buildBook(
         chapterStart: planned.chapterStart,
         firstTextOfChapter: planned.firstTextOfChapter,
         pageNumber: planned.contentNumber,
-        totalPages: plan.contentCount,
       };
       const image = page.type === 'image' ? images.get(page.src) ?? null : null;
       paintContentPage(canvas, page, context, image);
@@ -151,7 +147,6 @@ export function buildBook(
       }
     }
 
-    canvases.push(canvas);
     pages.push({ src: canvas, alt });
     meta.push(metaFor(planned));
   });
@@ -163,10 +158,8 @@ export function buildBook(
   return {
     data,
     pages,
-    canvases,
     meta,
     totalSpreads: Math.floor(pages.length / 2) + 1,
-    contentCount: plan.contentCount,
     mobile,
     dedicationPageIndex: dedicationIndex,
     closingPageIndex: closingIndex,

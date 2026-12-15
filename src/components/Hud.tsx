@@ -69,7 +69,7 @@ export function Hud({
       <header className="hud-top">
         <div className="mx-auto flex w-full max-w-[1680px] items-start justify-between gap-4 px-4 py-4 sm:px-6 sm:py-5">
           <div
-            className={`min-w-0 transition-opacity duration-500 ${
+            className={`min-w-0 transition-opacity duration-500 motion-reduce:transition-none ${
               visible ? 'hud-fade opacity-100' : 'pointer-events-none opacity-0'
             }`}
             aria-hidden={!visible}
@@ -138,7 +138,7 @@ export function Hud({
               <div className="mt-1.5 flex items-center justify-end gap-3">
                 <div className="h-px w-20 bg-cream-200/20 sm:w-32">
                   <div
-                    className="h-full bg-gold-300 transition-[width] duration-500"
+                    className="h-full bg-gold-300 transition-[width] duration-500 motion-reduce:transition-none"
                     style={{ width: `${percent}%` }}
                   />
                 </div>

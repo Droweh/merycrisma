@@ -45,6 +45,7 @@ function splitLongWord(
   maxWidth: number,
   measure: (text: string) => number,
 ): [string, string] {
+  if (word.length === 1) return [word, ''];
   let end = word.length - 1;
   while (end > 1 && measure(word.slice(0, end)) > maxWidth) end -= 1;
   return [word.slice(0, end), word.slice(end)];

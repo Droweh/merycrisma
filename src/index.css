@@ -275,15 +275,6 @@ a:focus-visible,
   }
 }
 
-/* El texto del HUD necesita un fondo suave para mantener contraste. */
-.hud-scrim-top {
-  background: linear-gradient(to bottom, rgba(22, 7, 11, 0.9), rgba(22, 7, 11, 0.55) 55%, transparent);
-}
-
-.hud-scrim-bottom {
-  background: linear-gradient(to top, rgba(22, 7, 11, 0.92), rgba(22, 7, 11, 0.62) 55%, transparent);
-}
-
 .pressable {
   transition:
     background-color 180ms ease,

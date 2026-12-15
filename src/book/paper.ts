@@ -1,10 +1,10 @@
 export const PAGE_WIDTH = 1024;
 export const PAGE_HEIGHT = 1448;
-export const MOBILE_PAGE_WIDTH = 512;
-export const MOBILE_PAGE_HEIGHT = 724;
+// 1.5× el tamaño anterior: nítido en móviles sin cuadruplicar la memoria.
+export const MOBILE_PAGE_WIDTH = 768;
+export const MOBILE_PAGE_HEIGHT = 1086;
 
 export const PAGE_MARGIN_X = 112;
-export const PAGE_TOP = 154;
 export const PAGE_BOTTOM = 1324;
 
 export const BODY_FONT = 'Cormorant Garamond';
@@ -36,6 +36,7 @@ export function font(size: number, weight: 400 | 500 | 600 = 400, italic = false
 }
 
 let grainPattern: CanvasPattern | null = null;
+const paperCache = new Map<string, HTMLCanvasElement>();
 
 function getGrain(ctx: CanvasRenderingContext2D): CanvasPattern | null {
   if (grainPattern) return grainPattern;
@@ -65,6 +66,30 @@ function getGrain(ctx: CanvasRenderingContext2D): CanvasPattern | null {
 /** Fondo de papel compartido por todas las páginas interiores. El material
  *  del libro pone encima su propia textura y su luz. */
 export function paintPaper(ctx: CanvasRenderingContext2D): void {
+  const key = `${ctx.canvas.width}x${ctx.canvas.height}`;
+  let cached = paperCache.get(key);
+  if (!cached) {
+    cached = document.createElement('canvas');
+    cached.width = ctx.canvas.width;
+    cached.height = ctx.canvas.height;
+    const cacheCtx = cached.getContext('2d');
+    if (cacheCtx) {
+      cacheCtx.setTransform(ctx.getTransform());
+      paintPaperBase(cacheCtx);
+      paperCache.set(key, cached);
+    }
+  }
+  if (cached) {
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(cached, 0, 0);
+    ctx.restore();
+    return;
+  }
+  paintPaperBase(ctx);
+}
+
+function paintPaperBase(ctx: CanvasRenderingContext2D): void {
   const gradient = ctx.createLinearGradient(0, 0, PAGE_WIDTH, PAGE_HEIGHT);
   gradient.addColorStop(0, PAPER);
   gradient.addColorStop(0.55, '#f9f0df');

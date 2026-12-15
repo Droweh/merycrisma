@@ -1,6 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import type { FolioState, FolioViewer } from 'postext-folio';
 import bookJson from './data/book.json';
 import type { BookMeta } from './data/types';
@@ -22,12 +20,33 @@ import { Loader } from './components/Loader';
 import { ErrorScreen } from './components/ErrorScreen';
 import { PovChoice } from './components/PovChoice';
 
-gsap.registerPlugin(ScrollTrigger);
-
 const MUTE_KEY = 'merycrisma:muted';
 // 30 fps bastan para la dedicatoria y el cierre, y evitan subir la textura
 // completa en cada fotograma.
 const MATTER_FRAME_MS = 1000 / 30;
+
+function animateMatter(
+  canvas: HTMLCanvasElement,
+  viewer: FolioViewer,
+  duration: number,
+  paint: (progress: number) => void,
+  frameRef: { current: number | null },
+): void {
+  const start = performance.now();
+  let lastPaint = 0;
+  const step = (now: number): void => {
+    const value = Math.min(1, (now - start) / duration);
+    if (value >= 1 || now - lastPaint >= MATTER_FRAME_MS) {
+      lastPaint = now;
+      paint(value);
+      viewer.refreshPage(canvas);
+    }
+    frameRef.current = value < 1 ? requestAnimationFrame(step) : null;
+  };
+  paint(0);
+  viewer.refreshPage(canvas);
+  frameRef.current = requestAnimationFrame(step);
+}
 
 function readMuted(): boolean {
   try {
@@ -95,21 +114,13 @@ export default function App() {
       return;
     }
 
-    const duration = 2500;
-    const start = performance.now();
-    let lastPaint = 0;
-    const step = (now: number): void => {
-      const value = Math.min(1, (now - start) / duration);
-      if (value >= 1 || now - lastPaint >= MATTER_FRAME_MS) {
-        lastPaint = now;
-        paintDedication(book.dedicationCanvas, book.data, value);
-        viewer.refreshPage(book.dedicationCanvas);
-      }
-      dedicationAnimRef.current = value < 1 ? requestAnimationFrame(step) : null;
-    };
-    paintDedication(book.dedicationCanvas, book.data, 0);
-    viewer.refreshPage(book.dedicationCanvas);
-    dedicationAnimRef.current = requestAnimationFrame(step);
+    animateMatter(
+      book.dedicationCanvas,
+      viewer,
+      2500,
+      (value) => paintDedication(book.dedicationCanvas, book.data, value),
+      dedicationAnimRef,
+    );
   }, []);
 
   const startClosing = useCallback(() => {
@@ -124,21 +135,13 @@ export default function App() {
       return;
     }
 
-    const duration = 3800;
-    const start = performance.now();
-    let lastPaint = 0;
-    const step = (now: number): void => {
-      const value = Math.min(1, (now - start) / duration);
-      if (value >= 1 || now - lastPaint >= MATTER_FRAME_MS) {
-        lastPaint = now;
-        paintClosing(book.closingCanvas, book.data.signature ?? book.data.author, value);
-        viewer.refreshPage(book.closingCanvas);
-      }
-      closingAnimRef.current = value < 1 ? requestAnimationFrame(step) : null;
-    };
-    paintClosing(book.closingCanvas, book.data.signature ?? book.data.author, 0);
-    viewer.refreshPage(book.closingCanvas);
-    closingAnimRef.current = requestAnimationFrame(step);
+    animateMatter(
+      book.closingCanvas,
+      viewer,
+      3800,
+      (value) => paintClosing(book.closingCanvas, book.data.signature ?? book.data.author, value),
+      closingAnimRef,
+    );
   }, []);
 
   const markOpened = useCallback((advance: boolean) => {
@@ -146,6 +149,7 @@ export default function App() {
     openedRef.current = true;
     setOpened(true);
     if (advance) viewerRef.current?.next();
+    viewerRef.current?.element.focus({ preventScroll: true });
     if (introTimerRef.current !== null) window.clearTimeout(introTimerRef.current);
     introTimerRef.current = window.setTimeout(() => {
       setIntroGone(true);
@@ -179,6 +183,13 @@ export default function App() {
     },
     [markOpened, startDedication, startClosing],
   );
+
+  // El visor cambia de pliego a página suelta al cruzar su umbral de anchura
+  // sin avisar por onChange; onLayout sí nos deja refrescar el estado.
+  const handleLayout = useCallback(() => {
+    const viewer = viewerRef.current;
+    if (viewer) setView(viewer.state);
+  }, []);
 
   const openBook = useCallback(() => {
     void unlockAudio(mutedRef.current);
@@ -271,6 +282,7 @@ export default function App() {
         const viewer = await createBookViewer(host, built, {
           onChange: handleChange,
           onTarget: handleTarget,
+          onLayout: handleLayout,
         });
         if (cancelled) {
           viewer.dispose();
@@ -313,7 +325,7 @@ export default function App() {
         viewerRef.current = null;
       }
     };
-  }, [built, handleChange, handleTarget]);
+  }, [built, handleChange, handleTarget, handleLayout]);
 
   // El HUD necesita saber si el libro muestra una página o un pliego para
   // calcular el avance; el visor decide por su propia anchura.
@@ -371,21 +383,20 @@ export default function App() {
     return remove;
   }, []);
 
-  // ScrollTrigger dispara la apertura de la portada al bajar.
+  // Al bajar por la portada se abre el libro.
   useEffect(() => {
     if (phase !== 'ready' || opened) return;
     const track = trackRef.current;
     if (!track) return;
 
-    const trigger = ScrollTrigger.create({
-      trigger: track,
-      start: 'top top',
-      end: 'bottom bottom',
-      onUpdate: (self) => {
-        if (self.progress >= 0.3) openBook();
-      },
-    });
-    return () => trigger.kill();
+    const onScroll = (): void => {
+      const start = track.offsetTop;
+      const span = Math.max(1, track.offsetHeight - window.innerHeight);
+      if ((window.scrollY - start) / span >= 0.3) openBook();
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener('scroll', onScroll);
   }, [phase, opened, openBook]);
 
   // Atajos de teclado cuando el foco no está dentro del propio libro.
@@ -439,8 +450,7 @@ export default function App() {
           const book = builtRef.current;
           if (book) {
             event.preventDefault();
-            const single = viewer.element.clientWidth < 560;
-            viewer.goToSpread((single ? book.pages.length : book.totalSpreads) - 1);
+            viewer.goToPage(book.pages.length - 1);
           }
           break;
         }

@@ -9,6 +9,7 @@ interface PovChoiceProps {
 
 export function PovChoice({ title, author, onChoose }: PovChoiceProps) {
   const firstOption = useRef<HTMLButtonElement>(null);
+  const multiple = POV_OPTIONS.length > 1;
 
   useEffect(() => {
     firstOption.current?.focus();
@@ -27,7 +28,7 @@ export function PovChoice({ title, author, onChoose }: PovChoiceProps) {
       <div className="relative z-10 mx-auto flex min-h-[100dvh] w-full max-w-5xl flex-col justify-center px-5 py-12 sm:px-8">
         <div className="text-center">
           <p className="text-[0.64rem] uppercase tracking-[0.42em] text-gold-400/90">
-            Una historia, dos miradas
+            {multiple ? 'Una historia, dos miradas' : 'Una historia para ti'}
           </p>
           <h1
             id="pov-title"
@@ -42,13 +43,15 @@ export function PovChoice({ title, author, onChoose }: PovChoiceProps) {
           <p id="pov-copy" className="font-serif text-xl leading-relaxed text-cream-100/85 sm:text-2xl">
             Antes de abrir el libro, elige desde qué mirada quieres leer esta historia.
           </p>
-          <p className="mt-3 font-serif text-base leading-relaxed text-cream-200/60">
-            La portada y la dedicatoria son las mismas. Cambia la voz que la cuenta.
-          </p>
+          {multiple && (
+            <p className="mt-3 font-serif text-base leading-relaxed text-cream-200/60">
+              La portada y la dedicatoria son las mismas. Cambia la voz que la cuenta.
+            </p>
+          )}
         </div>
 
         <div
-          className="mt-9 grid gap-3 sm:grid-cols-2"
+          className={`mt-9 grid gap-3 ${multiple ? 'sm:grid-cols-2' : 'mx-auto w-full max-w-sm'}`}
           role="group"
           aria-label="Elige el punto de vista"
         >
@@ -77,9 +80,11 @@ export function PovChoice({ title, author, onChoose }: PovChoiceProps) {
           ))}
         </div>
 
-        <p className="mt-8 text-center text-[0.62rem] uppercase tracking-[0.24em] text-cream-200/45">
-          La elección se hace al empezar. Para cambiar de mirada, recarga la página.
-        </p>
+        {multiple && (
+          <p className="mt-8 text-center text-[0.62rem] uppercase tracking-[0.24em] text-cream-200/45">
+            La elección se hace al empezar. Para cambiar de mirada, recarga la página.
+          </p>
+        )}
       </div>
     </section>
   );

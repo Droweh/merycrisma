@@ -18,7 +18,7 @@ Hecho con React 18, Vite, TypeScript, Three.js y la librería [postext-folio](ht
 
 ## Cómo se lee
 
-- Antes de abrir el libro, elige **POV hombre** o **POV mujer**. Cada uno tiene su propia historia.
+- Antes de abrir el libro, elige la mirada (**POV hombre**). El **POV mujer** está oculto mientras `mujer.md` sea una plantilla; cuando escribas su historia, vuelve a añadirlo a `POV_OPTIONS` en `src/data/stories.ts`.
 - Pulsa **Comenzar a leer** o baja con el scroll para abrir la tapa.
 - Arrastra una página por la esquina para pasarla, o desliza con el dedo en el móvil. Cada pase gira la hoja en 3D, con su sombra y su sonido.
 - También puedes usar los botones del HUD, las flechas del teclado, `PageUp`/`PageDown`, `Home` y `End`.
@@ -48,7 +48,7 @@ El ejemplo usa textos entre corchetes (`[...]`) y `Tu nombre` a propósito: sust
 Hay un archivo por mirada:
 
 - `src/data/historias/hombre.md`
-- `src/data/historias/mujer.md`
+- `src/data/historias/mujer.md` (plantilla; su POV está oculto hasta que la escribas)
 
 Son las plantillas que tienes que rellenar. Cada archivo empieza con un capítulo y puede tener tantos capítulos y páginas como quieras:
 
@@ -154,7 +154,7 @@ Si prefieres publicar en otro sitio, `npm run build` genera una carpeta `dist/` 
 - `src/data/markdown.ts`: convierte las historias `.md` en capítulos y páginas.
 - `src/data/stories.ts`: importa las dos miradas y construye el libro elegido.
 - `src/book/plan.ts`: orden de las páginas (guardas, capítulos, cierre, contraportada y páginas pares).
-- `src/book/buildBook.ts`: convierte los datos del libro en canvases de 1024×1448 (512×724 en móvil).
+- `src/book/buildBook.ts`: convierte los datos del libro en canvases de 1024×1448 (768×1086 en móvil).
 - `src/book/paintPage.ts`: tipografía, justificación, capitulares, fotos, citas y números de página.
 - `src/book/paintMatter.ts`: tapa, lomo, guardas, dedicatoria con máquina de escribir y partículas del final.
 - `src/book/folio.ts`: monta el visor 3D con postext-folio.
@@ -171,6 +171,7 @@ El libro se pinta una vez y se reutiliza como textura; no se repinta en cada fot
 - La música necesita un primer gesto del lector.
 - Las fotos y la música se cargan desde `public/`; si cambias de nombre un archivo, actualiza la ruta.
 - Para cambiar de POV hay que recargar la página y elegir la otra mirada.
+- El POV mujer está oculto hasta que su historia deje de ser una plantilla.
 - La ficha (portada, dedicatoria y contraportada) es común a los dos POV. Solo cambia la historia.
 - La animación del pase es el giro 3D de la hoja que dibuja `postext-folio`, no una animación del texto de cada página.
 
