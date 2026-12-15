@@ -17,14 +17,16 @@ const valid = {
 };
 
 describe('parseBookData', () => {
-  it('acepta la ficha y la historia de ejemplo del proyecto', () => {
+  it('acepta la ficha y la historia del proyecto', () => {
     const meta = parseBookMeta(book);
     const parsed = parseBookData({
       ...meta,
       chapters: parseStoryMarkdown(hombre, 'hombre.md'),
     });
-    expect(parsed.chapters).toHaveLength(2);
-    expect(parsed.chapters.flatMap((chapter) => chapter.pages)).toHaveLength(4);
+    expect(parsed.chapters.length).toBeGreaterThan(0);
+    for (const chapter of parsed.chapters) {
+      expect(chapter.pages.length).toBeGreaterThan(0);
+    }
   });
 
   it('rechaza un libro sin capítulos', () => {

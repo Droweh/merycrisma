@@ -86,6 +86,8 @@ Reglas:
 
 La app valida los dos archivos al cargar y muestra un error claro si falta un capítulo, si una página queda vacía o si un texto no cabe.
 
+Para el formato exacto, los ejemplos y cuánto texto cabe en cada página, consulta [GUIA-DE-TEXTO.md](GUIA-DE-TEXTO.md).
+
 ### 3. Las fotos: `public/images/`
 
 Copia tus imágenes a `public/images/` y referencia la ruta empezando por `/images/`, por ejemplo:

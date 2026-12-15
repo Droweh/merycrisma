@@ -201,7 +201,7 @@ function drawTextPage(
 
   if (!fitted) {
     throw new PageOverflowError(
-      `La página ${context.pageNumber} ("${context.chapterTitle}") tiene demasiado texto. Divídela en dos páginas dentro de book.json.`,
+      `La página ${context.pageNumber} ("${context.chapterTitle}") tiene demasiado texto. Divídela en dos páginas con --- en el archivo .md de la historia.`,
     );
   }
 

@@ -58,14 +58,17 @@ describe('parseStoryMarkdown', () => {
     });
   });
 
-  it('acepta las dos plantillas de ejemplo', () => {
+  it('acepta las dos historias del proyecto', () => {
     for (const [source, file] of [
       [hombre, 'hombre.md'],
       [mujer, 'mujer.md'],
     ] as const) {
       const chapters = parseStoryMarkdown(source, file);
-      expect(chapters).toHaveLength(2);
-      expect(chapters.flatMap((chapter) => chapter.pages)).toHaveLength(4);
+      expect(chapters.length).toBeGreaterThan(0);
+      for (const chapter of chapters) {
+        expect(chapter.title.trim()).not.toBe('');
+        expect(chapter.pages.length).toBeGreaterThan(0);
+      }
     }
   });
 
