@@ -311,122 +311,6 @@ a:focus-visible,
   }
 }
 
-/* El acento del pase: una luz que cruza y unas motas que se deshacen. */
-.turn-fx {
-  position: fixed;
-  inset: 0;
-  z-index: 5;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.turn-fx-sweep {
-  position: absolute;
-  top: -20%;
-  bottom: -20%;
-  left: 50%;
-  width: min(44vw, 600px);
-  opacity: 0;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(122, 82, 28, 0.1) 24%,
-    rgba(92, 58, 18, 0.3) 43%,
-    rgba(255, 241, 202, 0.62) 49.5%,
-    rgba(146, 97, 32, 0.24) 56%,
-    transparent 84%
-  );
-  filter: blur(8px);
-}
-
-.turn-fx-sweep::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 46.5%;
-  width: 2.5%;
-  background: rgba(255, 250, 230, 0.7);
-  filter: blur(1.5px);
-}
-
-.turn-fx.is-forward .turn-fx-sweep {
-  animation: turn-sweep-left 1200ms cubic-bezier(0.3, 0.1, 0.25, 1) both;
-}
-
-.turn-fx.is-back .turn-fx-sweep {
-  animation: turn-sweep-right 1200ms cubic-bezier(0.3, 0.1, 0.25, 1) both;
-}
-
-@keyframes turn-sweep-left {
-  0% {
-    opacity: 0;
-    transform: translate3d(62vw, 0, 0) skewX(-7deg);
-  }
-  14% {
-    opacity: 0.95;
-  }
-  58% {
-    opacity: 0.85;
-  }
-  100% {
-    opacity: 0;
-    transform: translate3d(-78vw, 0, 0) skewX(-7deg);
-  }
-}
-
-@keyframes turn-sweep-right {
-  0% {
-    opacity: 0;
-    transform: translate3d(-78vw, 0, 0) skewX(7deg);
-  }
-  14% {
-    opacity: 0.95;
-  }
-  58% {
-    opacity: 0.85;
-  }
-  100% {
-    opacity: 0;
-    transform: translate3d(62vw, 0, 0) skewX(7deg);
-  }
-}
-
-.turn-fx-mote {
-  position: absolute;
-  left: var(--x);
-  top: var(--y);
-  width: var(--size);
-  height: var(--size);
-  border-radius: 9999px;
-  background: #f8e7b8;
-  box-shadow:
-    0 0 14px 3px rgba(236, 212, 154, 0.6),
-    0 0 28px 6px rgba(181, 138, 72, 0.22);
-  opacity: 0;
-  animation: turn-mote 900ms cubic-bezier(0.22, 0.8, 0.3, 1) var(--delay) both;
-}
-
-@keyframes turn-mote {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, 8px, 0) scale(0.45);
-  }
-  24% {
-    opacity: 0.95;
-  }
-  100% {
-    opacity: 0;
-    transform: translate3d(var(--dx), var(--dy), 0) scale(0.15);
-  }
-}
-
-@media (max-width: 640px) {
-  .turn-fx-mote:nth-of-type(n + 7) {
-    display: none;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .scroll-thread,
   .loader-ornament,
@@ -434,10 +318,6 @@ a:focus-visible,
   .hud-label,
   .pov-option {
     animation: none !important;
-  }
-
-  .turn-fx {
-    display: none !important;
   }
 
   .pressable,

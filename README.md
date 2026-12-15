@@ -20,7 +20,7 @@ Hecho con React 18, Vite, TypeScript, Three.js y la librería [postext-folio](ht
 
 - Antes de abrir el libro, elige **POV hombre** o **POV mujer**. Cada uno tiene su propia historia.
 - Pulsa **Comenzar a leer** o baja con el scroll para abrir la tapa.
-- Arrastra una página por la esquina para pasarla, o desliza con el dedo en el móvil. Cada pase lleva una luz dorada y unas motas.
+- Arrastra una página por la esquina para pasarla, o desliza con el dedo en el móvil. Cada pase gira la hoja en 3D, con su sombra y su sonido.
 - También puedes usar los botones del HUD, las flechas del teclado, `PageUp`/`PageDown`, `Home` y `End`.
 - `M` silencia o activa el sonido. El estado se recuerda entre visitas.
 - La música ambiental empieza tras el primer gesto (los navegadores no permiten audio automático).
@@ -150,7 +150,7 @@ Si prefieres publicar en otro sitio, `npm run build` genera una carpeta `dist/` 
 
 ## Cómo está hecho
 
-- `src/App.tsx`: elección de mirada, carga, apertura por scroll, HUD, teclado, audio, dedicatoria, cierre y acento de cada pase.
+- `src/App.tsx`: elección de mirada, carga, apertura por scroll, HUD, teclado, audio, dedicatoria y cierre.
 - `src/data/markdown.ts`: convierte las historias `.md` en capítulos y páginas.
 - `src/data/stories.ts`: importa las dos miradas y construye el libro elegido.
 - `src/book/plan.ts`: orden de las páginas (guardas, capítulos, cierre, contraportada y páginas pares).
@@ -160,9 +160,8 @@ Si prefieres publicar en otro sitio, `npm run build` genera una carpeta `dist/` 
 - `src/book/folio.ts`: monta el visor 3D con postext-folio.
 - `src/book/audio.ts`: Howler.js con carga diferida y silencio persistente.
 - `src/components/PovChoice.tsx`: antesala para elegir la mirada.
-- `src/components/TurnFx.tsx`: luz y motas de cada pase de página.
 
-El libro se pinta una vez y se reutiliza como textura; no se repinta en cada fotograma. En móvil se muestra una página a la vez y, si la media baja de 30 FPS, se desactivan las sombras complejas. La elección de mirada se hace antes de descargar las imágenes y de montar WebGL. Con `prefers-reduced-motion` se muestran las páginas en HTML, las animaciones se saltan a su estado final y el acento del pase se desactiva.
+El libro se pinta una vez y se reutiliza como textura; no se repinta en cada fotograma. En móvil se muestra una página a la vez y, si la media baja de 30 FPS, se desactivan las sombras complejas. La elección de mirada se hace antes de descargar las imágenes y de montar WebGL. Con `prefers-reduced-motion` se muestran las páginas en HTML, el giro 3D se desactiva y las animaciones se saltan a su estado final.
 
 ## Límites conocidos
 
@@ -173,7 +172,7 @@ El libro se pinta una vez y se reutiliza como textura; no se repinta en cada fot
 - Las fotos y la música se cargan desde `public/`; si cambias de nombre un archivo, actualiza la ruta.
 - Para cambiar de POV hay que recargar la página y elegir la otra mirada.
 - La ficha (portada, dedicatoria y contraportada) es común a los dos POV. Solo cambia la historia.
-- La animación del pase es decorativa: una luz y unas motas sobre el libro, no una animación del texto de cada página.
+- La animación del pase es el giro 3D de la hoja que dibuja `postext-folio`, no una animación del texto de cada página.
 
 ## Créditos
 

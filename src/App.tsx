@@ -21,7 +21,6 @@ import { Hud } from './components/Hud';
 import { Loader } from './components/Loader';
 import { ErrorScreen } from './components/ErrorScreen';
 import { PovChoice } from './components/PovChoice';
-import { TurnFx } from './components/TurnFx';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -56,7 +55,6 @@ function readBootstrap(): Bootstrap {
 }
 
 type Phase = 'choose' | 'loading' | 'ready' | 'error';
-type TurnFxState = { id: number; forward: boolean };
 
 export default function App() {
   const hostRef = useRef<HTMLDivElement>(null);
@@ -70,7 +68,6 @@ export default function App() {
   const dedicationAnimRef = useRef<number | null>(null);
   const closingAnimRef = useRef<number | null>(null);
   const introTimerRef = useRef<number | null>(null);
-  const turnSequenceRef = useRef(0);
 
   const [bootstrap] = useState(readBootstrap);
   const [built, setBuilt] = useState<BuiltBook | null>(null);
@@ -78,7 +75,6 @@ export default function App() {
   const [pov, setPov] = useState<PovId | null>(null);
   const [progress, setProgress] = useState(4);
   const [view, setView] = useState<FolioState>({ spread: 0, pages: [] });
-  const [turnFx, setTurnFx] = useState<TurnFxState | null>(null);
   const [opened, setOpened] = useState(false);
   const [introGone, setIntroGone] = useState(false);
   const [loaderGone, setLoaderGone] = useState(false);
@@ -163,12 +159,6 @@ export default function App() {
       setView(next);
       if (previous !== null && previous !== next.spread) {
         playPageTurn();
-        // La apertura de la tapa ya tiene su propia animación; el acento
-        // empieza con el primer pase de página de verdad.
-        if (previous > 0) {
-          turnSequenceRef.current += 1;
-          setTurnFx({ id: turnSequenceRef.current, forward: next.spread > previous });
-        }
       }
       lastTargetRef.current = next.spread;
 
@@ -521,8 +511,6 @@ export default function App() {
           onChoose={choosePov}
         />
       )}
-
-      {opened && turnFx && <TurnFx key={turnFx.id} forward={turnFx.forward} />}
 
       {phase === 'ready' && built && (
         <Hud
