@@ -613,7 +613,7 @@ export function fitPartTitle(
 export function paintPartPage(canvas: HTMLCanvasElement, title: string): void {
   const ctx = prepareCanvas(canvas);
   paintPaper(ctx);
-  drawOrnament(ctx, PAGE_WIDTH / 2, 650, 190);
+  drawOrnament(ctx, PAGE_WIDTH / 2, 320, 190);
   const fitted = fitPartTitle(title, (text, size) => {
     ctx.font = font(size, 500);
     return ctx.measureText(text).width;
@@ -626,9 +626,9 @@ export function paintPartPage(canvas: HTMLCanvasElement, title: string): void {
   ctx.textAlign = 'center';
   ctx.fillStyle = INK;
   ctx.font = font(fitted.size, 500);
-  const firstY = 770 - ((fitted.lines.length - 1) * fitted.lineHeight) / 2;
+  const firstY = 440 - ((fitted.lines.length - 1) * fitted.lineHeight) / 2;
   fitted.lines.forEach((line, index) => {
     ctx.fillText(line, PAGE_WIDTH / 2, firstY + index * fitted.lineHeight);
   });
-  drawOrnament(ctx, PAGE_WIDTH / 2, 850, 190);
+  drawOrnament(ctx, PAGE_WIDTH / 2, 520, 190);
 }

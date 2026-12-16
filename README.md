@@ -18,7 +18,7 @@ Hecho con React 18, Vite, TypeScript, Three.js y la librería [postext-folio](ht
 
 ## Cómo se lee
 
-- Antes de abrir el libro, elige la vista (**3D (WebGL)** o **2D (sin WebGL)**) y la mirada (**POV hombre** o **POV mujer**). Cada POV tiene su propia historia.
+- Antes de abrir el libro, elige la vista (**3D** o **2D**) y la mirada (**POV hombre** o **POV mujer**). Cada POV tiene su propia historia.
 - Pulsa **Comenzar a leer** o baja con el scroll para abrir la tapa.
 - Arrastra una página por la esquina para pasarla, o desliza con el dedo en el móvil. En 3D la hoja gira con su sombra; en 2D el giro es plano. El sonido de página suena en ambos modos.
 - También puedes usar los botones del HUD, las flechas del teclado, `PageUp`/`PageDown`, `Home` y `End`.
@@ -137,7 +137,7 @@ npm test                 # Vitest: validación, Markdown, maquetación, partes, 
 npm run build            # build de producción en dist/ (incluye typecheck)
 npm run preview          # sirve dist/ en local
 npm run test:budgets     # requiere build previo; valida tamaños de dist/
-npm run test:e2e:smoke   # build + smoke en Chromium escritorio y compat en WebKit iPhone
+npm run test:e2e:smoke   # build + smoke en Chromium escritorio y compat/móvil en WebKit iPhone
 npm run test:e2e         # build + Playwright (Chromium y WebKit)
 npx playwright install chromium webkit   # una vez, descarga los navegadores de Playwright
 ```
@@ -149,7 +149,7 @@ npx playwright test --project=webkit-iphone
 npx playwright test --project=chromium-desktop tests/e2e/performance.spec.ts
 ```
 
-Las pruebas E2E están en `tests/e2e/`: humo (flujo completo, audio, silencio persistente, teclado, layout), compatibilidad (sin WebGL2, movimiento reducido, toque/deslizamiento, zonas seguras), partes (portadilla, HUD y fondo verdes, vuelta al vino y POV mujer) y rendimiento en Chromium (CPU 4× y red lenta con marcas `book:*`, peticiones, tareas largas y frames). Los tests funcionales de Chromium usan el giro plano 2D porque el WebGL por software de un Chromium headless sin GPU tarda segundos por fotograma; el flujo WebGL se cubre en los proyectos WebKit y en `performance.spec.ts`. Los umbrales de rendimiento son holgados a propósito para no ser frágiles en CI sin GPU; detectan bloqueos o regresiones grandes, no miden FPS de un dispositivo real. El workflow de GitHub Actions publica en Pages tras pasar tests, build, presupuestos y el E2E obligatorio (smoke en Chromium de escritorio y compatibilidad en WebKit iPhone); el resto de la suite E2E corre en paralelo como comprobación no bloqueante porque la suite completa puede agotar el runner de GitHub.
+Las pruebas E2E están en `tests/e2e/`: humo (flujo completo, audio, silencio persistente, teclado, layout), compatibilidad (sin WebGL2, movimiento reducido, toque/deslizamiento, zonas seguras), móvil (POV sin scroll automático, HUD fuera de la página en vertical corto y apaisado, 2D/3D, giro, apertura y dedicatoria), partes (portadilla, HUD y fondo verdes, vuelta al vino y POV mujer) y rendimiento en Chromium (CPU 4× y red lenta con marcas `book:*`, peticiones, tareas largas y frames). Los tests funcionales de Chromium usan el giro plano 2D porque el WebGL por software de un Chromium headless sin GPU tarda segundos por fotograma; el flujo WebGL se cubre en los proyectos WebKit y en `performance.spec.ts`. Los umbrales de rendimiento son holgados a propósito para no ser frágiles en CI sin GPU; detectan bloqueos o regresiones grandes, no miden FPS de un dispositivo real. El workflow de GitHub Actions publica en Pages tras pasar tests, build, presupuestos y el E2E obligatorio (smoke en Chromium de escritorio y compatibilidad/móvil en WebKit iPhone); el resto de la suite E2E corre en paralelo como comprobación no bloqueante porque la suite completa puede agotar el runner de GitHub.
 
 Playwright WebKit aproxima Safari, pero no sustituye a un iPhone: audio, WebGL real, interruptor de silencio, barra de Safari y rotación se comprueban a mano con [docs/ios-safari-checklist.md](docs/ios-safari-checklist.md).
 
@@ -180,10 +180,10 @@ Si prefieres publicar en otro sitio, `npm run build` genera una carpeta `dist/` 
 - `src/book/folio.ts`: monta el visor con postext-folio en 3D (WebGL) o 2D, precarga su chunk al elegir POV y usa un único import dinámico para no engordar el bundle.
 - `src/book/flatTurn.ts`: giro plano para la vista 2D y para equipos sin WebGL2 compatible.
 - `src/book/audio.ts`: Howler.js con carga diferida tras el primer gesto, dos ambientes con fundido cruzado según la parte y silencio persistente.
-- `src/index.css`: estilos globales, HUD vino/verde, zonas seguras iOS, respaldo `100vh`/`100dvh` y reglas de movimiento reducido.
+- `src/index.css`: estilos globales, HUD vino/verde, marco reservado del HUD en móvil (bandas verticales y rieles en apaisado corto), zonas seguras iOS, respaldo `100vh`/`100dvh` y reglas de movimiento reducido.
 - `src/components/PovChoice.tsx`: antesala para elegir la vista y la mirada.
 
-El libro se pinta una vez y se reutiliza como textura; no se repinta en cada fotograma. La elección de vista y mirada se hace antes de descargar sus imágenes y de montar WebGL; el chunk del visor se empieza a pedir en cuanto se elige POV y Howler/audio solo tras el primer gesto. La vista 2D no crea renderer WebGL y usa las páginas DOM con el giro plano; si se elige 3D sin WebGL2 compatible, cae automáticamente a 2D. En móvil, tablet y pantallas táctiles se usan canvas a media resolución (768×1086) y una página a la vez por debajo de 560 px; si la media baja de 30 FPS en 3D, se desactivan las sombras complejas. Con `prefers-reduced-motion`, las páginas se muestran en HTML, el giro se desactiva y las animaciones se saltan a su estado final.
+El libro se pinta una vez y se reutiliza como textura; no se repinta en cada fotograma. La elección de vista y mirada se hace antes de descargar sus imágenes y de montar WebGL; el chunk del visor se empieza a pedir en cuanto se elige POV y Howler/audio solo tras el primer gesto. La vista 2D no crea renderer WebGL y usa las páginas DOM con el giro plano; si se elige 3D sin WebGL2 compatible, cae automáticamente a 2D. En móvil, tablet y pantallas táctiles se usan canvas a media resolución (768×1086), el HUD reserva un marco fuera de la página para no tapar el texto y se muestra una página a la vez cuando el ancho útil del visor baja de 560 px; si la media baja de 30 FPS en 3D, se desactivan las sombras complejas. Con `prefers-reduced-motion`, las páginas se muestran en HTML, el giro se desactiva y las animaciones se saltan a su estado final.
 
 ## Límites conocidos
 

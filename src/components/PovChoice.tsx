@@ -16,7 +16,7 @@ export function PovChoice({ title, author, onChoose }: PovChoiceProps) {
   const [view, setView] = useState<ViewMode>(() => (supportsWebgl2() ? '3d' : '2d'));
 
   useEffect(() => {
-    firstOption.current?.focus();
+    firstOption.current?.focus({ preventScroll: true });
   }, []);
 
   return (
@@ -75,7 +75,7 @@ export function PovChoice({ title, author, onChoose }: PovChoiceProps) {
                   : 'text-cream-200/60 hover:text-cream-100 disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:text-cream-200/60'
               }`}
             >
-              3D (WebGL)
+              3D
             </button>
             <button
               type="button"
@@ -88,7 +88,7 @@ export function PovChoice({ title, author, onChoose }: PovChoiceProps) {
                   : 'text-cream-200/60 hover:text-cream-100'
               }`}
             >
-              2D (sin WebGL)
+              2D
             </button>
           </div>
           {!canUse3d && (

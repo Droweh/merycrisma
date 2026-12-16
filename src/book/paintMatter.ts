@@ -337,12 +337,6 @@ export function paintEndpaper(canvas: HTMLCanvasElement): void {
 
   drawHeart(ctx, PAGE_WIDTH / 2, PAGE_HEIGHT / 2 - 30, 46, 0.9);
 
-  ctx.textAlign = 'center';
-  ctx.fillStyle = GOLD;
-  ctx.globalAlpha = 0.85;
-  ctx.font = font(20, 500);
-  drawSpacedText(ctx, 'EX LIBRIS', PAGE_WIDTH / 2, PAGE_HEIGHT / 2 + 150, 4.6);
-  ctx.globalAlpha = 1;
 }
 
 function wrapDedication(

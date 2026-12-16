@@ -121,7 +121,7 @@ export default function App() {
     animateMatter(
       book.dedicationCanvas,
       viewer,
-      2500,
+      1100,
       (value) => paintDedication(book.dedicationCanvas, book.data, value),
       dedicationAnimRef,
     );
@@ -159,7 +159,7 @@ export default function App() {
     introTimerRef.current = window.setTimeout(() => {
       setIntroGone(true);
       introTimerRef.current = null;
-    }, 950);
+    }, 320);
   }, []);
 
   const handleTarget = useCallback(
@@ -368,7 +368,12 @@ export default function App() {
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return;
-    const update = (): void => setSinglePage(host.clientWidth > 0 && host.clientWidth < 560);
+    const update = (): void => {
+      const style = getComputedStyle(host);
+      const contentWidth =
+        host.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      setSinglePage(contentWidth > 0 && contentWidth < 560);
+    };
     update();
     const observer = new ResizeObserver(update);
     observer.observe(host);

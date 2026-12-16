@@ -53,6 +53,19 @@ test.describe('Parte II', () => {
     await goToPartTwo(page, 50);
     const labels = await spreadLabels(page);
     expect(labels[labels.length - 1]).toContain('Portadilla de la parte: Parte II.');
+    const partTopInk = await page.evaluate(() => {
+      const pages = [...document.querySelectorAll('.postext-folio-spread > .postext-folio-page')];
+      const canvas = pages[pages.length - 1]?.querySelector('canvas');
+      if (!(canvas instanceof HTMLCanvasElement)) return -1;
+      const height = Math.round(canvas.height * 0.4);
+      const data = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, height).data;
+      let count = 0;
+      for (let index = 0; index < data.length; index += 4) {
+        if (data[index] < 120 && data[index + 1] < 120 && data[index + 2] < 120) count += 1;
+      }
+      return count;
+    });
+    expect(partTopInk, 'título de la portadilla en la zona alta').toBeGreaterThan(150);
     await expect(page.locator('.hud-top')).toHaveAttribute('data-hud', 'verde');
     await expect(page.locator('.hud-bottom')).toHaveAttribute('data-hud', 'verde');
     await expect(page.locator('.hud-top')).toHaveClass(/hud-verde/);
