@@ -59,19 +59,25 @@ export function layoutParagraphs(
 ): TypeLayout {
   const lines: TypeLine[] = [];
   const { maxWidth, measure, lineHeight, indent, paragraphGap, dropCap } = options;
+  const capParagraph = dropCap?.paragraph ?? 0;
+  let lineIndex = 0;
+  let capStartLine = -1;
 
   paragraphs.forEach((paragraph, paragraphIndex) => {
     const words = paragraph.split(/\s+/).filter(Boolean);
     let firstLine = true;
-    let lineInParagraph = 0;
 
     while (words.length > 0) {
+      if (dropCap && firstLine && paragraphIndex === capParagraph) {
+        capStartLine = lineIndex;
+      }
       let lineIndent = firstLine && paragraphIndex > 0 ? indent : 0;
       let available = maxWidth - lineIndent;
       if (
         dropCap &&
-        paragraphIndex === (dropCap.paragraph ?? 0) &&
-        lineInParagraph < dropCap.lines
+        capStartLine >= 0 &&
+        lineIndex >= capStartLine &&
+        lineIndex < capStartLine + dropCap.lines
       ) {
         lineIndent = 0;
         available = maxWidth - dropCap.width - dropCap.gap;
@@ -108,7 +114,7 @@ export function layoutParagraphs(
         paragraphEnd,
       });
       firstLine = false;
-      lineInParagraph += 1;
+      lineIndex += 1;
     }
   });
 

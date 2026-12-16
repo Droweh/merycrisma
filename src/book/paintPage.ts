@@ -272,10 +272,7 @@ function drawTextPage(
   for (let index = 0; index < layout.lines.length; index += 1) {
     const line = layout.lines[index];
     const isUnderCap =
-      capStartLine >= 0 &&
-      index >= capStartLine &&
-      index < capStartLine + DROP_CAP_LINES &&
-      line.paragraphIndex === capParagraph;
+      capStartLine >= 0 && index >= capStartLine && index < capStartLine + DROP_CAP_LINES;
     const x = isUnderCap ? dropCapX : PAGE_MARGIN_X + line.indent;
     ctx.font = font(size);
     ctx.fillStyle = INK;
