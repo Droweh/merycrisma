@@ -6,6 +6,8 @@ export interface DropCapLayout {
   width: number;
   gap: number;
   lines: number;
+  /** Párrafo donde empieza la capitular; por defecto, el primero. */
+  paragraph?: number;
 }
 
 export interface TypeLayoutOptions {
@@ -57,16 +59,20 @@ export function layoutParagraphs(
 ): TypeLayout {
   const lines: TypeLine[] = [];
   const { maxWidth, measure, lineHeight, indent, paragraphGap, dropCap } = options;
-  let lineIndex = 0;
 
   paragraphs.forEach((paragraph, paragraphIndex) => {
     const words = paragraph.split(/\s+/).filter(Boolean);
     let firstLine = true;
+    let lineInParagraph = 0;
 
     while (words.length > 0) {
       let lineIndent = firstLine && paragraphIndex > 0 ? indent : 0;
       let available = maxWidth - lineIndent;
-      if (dropCap && lineIndex < dropCap.lines) {
+      if (
+        dropCap &&
+        paragraphIndex === (dropCap.paragraph ?? 0) &&
+        lineInParagraph < dropCap.lines
+      ) {
         lineIndent = 0;
         available = maxWidth - dropCap.width - dropCap.gap;
       }
@@ -102,7 +108,7 @@ export function layoutParagraphs(
         paragraphEnd,
       });
       firstLine = false;
-      lineIndex += 1;
+      lineInParagraph += 1;
     }
   });
 

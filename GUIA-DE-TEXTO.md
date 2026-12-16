@@ -80,7 +80,7 @@ Segunda página.
 - Una línea en blanco separa párrafos.
 - Un salto de línea simple dentro de un párrafo no se dibuja: el texto se une y se reparte solo. Puedes escribir cada párrafo en una sola línea larga o partirlo en varias para editarlo cómodamente; en el libro se verá igual.
 - La app sangra los párrafos a partir del segundo y no guiona las palabras: si una palabra es larguísima, la parte sin guion. Usa palabras normales.
-- La primera página de un capítulo lleva capitular (letra grande) en su primera letra si esa página es de texto. Si el primer párrafo es una fecha como `Martes 23 de octubre, 18:00`, no se pone capitular en la fecha.
+- La primera página de un capítulo lleva capitular (letra grande) en la primera letra del primer párrafo de texto. Si el primer párrafo es una fecha como `Martes 23 de octubre, 18:00`, la fecha se queda tal cual y la capitular abre el párrafo siguiente.
 
 ### Cita
 

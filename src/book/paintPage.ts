@@ -38,6 +38,14 @@ export function dropCapColor(green: boolean): string {
   return green ? PART_GREEN : WINE;
 }
 
+export function dropCapParagraph(paragraphs: string[]): number | null {
+  if (paragraphs.length === 0) return null;
+  const index = DATE_LINE.test(paragraphs[0]) ? 1 : 0;
+  const first = paragraphs[index];
+  if (first === undefined || !/^\p{L}/u.test(first)) return null;
+  return index;
+}
+
 export class PageOverflowError extends Error {}
 
 const BODY_SIZES = [38, 36, 34, 32, 30, 28] as const;
@@ -168,14 +176,11 @@ function drawTextPage(
   const paragraphs = splitParagraphs(page.content);
   if (paragraphs.length === 0) return;
 
-  const wantsDropCap =
-    context.firstTextOfChapter &&
-    !DATE_LINE.test(paragraphs[0]) &&
-    /^\p{L}/u.test(paragraphs[0].charAt(0));
-  const dropCapLetter = wantsDropCap ? [...paragraphs[0]][0] : '';
-  if (wantsDropCap) {
-    const rest = [...paragraphs[0]].slice(1).join('').replace(/^\s+/, '');
-    paragraphs[0] = rest || paragraphs[0];
+  const capParagraph = context.firstTextOfChapter ? dropCapParagraph(paragraphs) : null;
+  const dropCapLetter = capParagraph === null ? '' : [...paragraphs[capParagraph]][0];
+  if (capParagraph !== null) {
+    const rest = [...paragraphs[capParagraph]].slice(1).join('').replace(/^\s+/, '');
+    paragraphs[capParagraph] = rest || paragraphs[capParagraph];
   }
 
   const availableHeight = PAGE_BOTTOM - bodyStart - 8;
@@ -190,16 +195,22 @@ function drawTextPage(
     };
     const capFontSize = Math.round(lineHeight * 2.2);
     ctx.font = font(capFontSize, 600);
-    const capWidth = wantsDropCap ? ctx.measureText(dropCapLetter).width : 0;
+    const capWidth = capParagraph === null ? 0 : ctx.measureText(dropCapLetter).width;
     const layout = layoutParagraphs(paragraphs, {
       maxWidth: PAGE_WIDTH - PAGE_MARGIN_X * 2,
       measure,
       lineHeight,
       indent: PARAGRAPH_INDENT,
       paragraphGap: PARAGRAPH_GAP,
-      dropCap: wantsDropCap
-        ? { width: capWidth, gap: DROP_CAP_GAP, lines: DROP_CAP_LINES }
-        : undefined,
+      dropCap:
+        capParagraph === null
+          ? undefined
+          : {
+              width: capWidth,
+              gap: DROP_CAP_GAP,
+              lines: DROP_CAP_LINES,
+              paragraph: capParagraph,
+            },
     });
     if (layout.height <= availableHeight) {
       fitted = { layout, size };
@@ -218,32 +229,53 @@ function drawTextPage(
   const right = PAGE_WIDTH - PAGE_MARGIN_X;
   let baseline = bodyStart + chosenLineHeight * 0.82;
 
-  if (wantsDropCap) {
+  let capStartLine = -1;
+  let capBaseline = baseline;
+  if (capParagraph !== null) {
+    let y = baseline;
+    for (let index = 0; index < layout.lines.length; index += 1) {
+      const line = layout.lines[index];
+      if (line.paragraphIndex === capParagraph) {
+        capStartLine = index;
+        capBaseline = y;
+        break;
+      }
+      y += chosenLineHeight;
+      if (line.paragraphEnd && index < layout.lines.length - 1) y += PARAGRAPH_GAP;
+    }
+  }
+
+  if (capParagraph !== null) {
     const capFontSize = Math.round(chosenLineHeight * 2.2);
     ctx.font = font(capFontSize, 600);
     ctx.fillStyle = dropCapColor(context.green);
     ctx.textAlign = 'left';
-    ctx.fillText(dropCapLetter, PAGE_MARGIN_X, baseline + chosenLineHeight);
+    ctx.fillText(dropCapLetter, PAGE_MARGIN_X, capBaseline + chosenLineHeight);
     // Un toque de tinta clara en el interior de la capitular.
     ctx.font = font(capFontSize - 2, 600);
     ctx.fillStyle = 'rgba(255, 244, 222, 0.09)';
-    ctx.fillText(dropCapLetter, PAGE_MARGIN_X + 1, baseline + chosenLineHeight - 2);
+    ctx.fillText(dropCapLetter, PAGE_MARGIN_X + 1, capBaseline + chosenLineHeight - 2);
   }
 
   ctx.textAlign = 'left';
-  const dropCapX = wantsDropCap
-    ? PAGE_MARGIN_X +
-      (() => {
-        const capFontSize = Math.round(chosenLineHeight * 2.2);
-        ctx.font = font(capFontSize, 600);
-        const width = ctx.measureText(dropCapLetter).width;
-        ctx.font = font(size);
-        return width + DROP_CAP_GAP;
-      })()
-    : PAGE_MARGIN_X;
+  const dropCapX =
+    capParagraph === null
+      ? PAGE_MARGIN_X
+      : PAGE_MARGIN_X +
+        (() => {
+          const capFontSize = Math.round(chosenLineHeight * 2.2);
+          ctx.font = font(capFontSize, 600);
+          const width = ctx.measureText(dropCapLetter).width;
+          ctx.font = font(size);
+          return width + DROP_CAP_GAP;
+        })();
   for (let index = 0; index < layout.lines.length; index += 1) {
     const line = layout.lines[index];
-    const isUnderCap = wantsDropCap && index < DROP_CAP_LINES;
+    const isUnderCap =
+      capStartLine >= 0 &&
+      index >= capStartLine &&
+      index < capStartLine + DROP_CAP_LINES &&
+      line.paragraphIndex === capParagraph;
     const x = isUnderCap ? dropCapX : PAGE_MARGIN_X + line.indent;
     ctx.font = font(size);
     ctx.fillStyle = INK;
