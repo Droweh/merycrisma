@@ -11,7 +11,7 @@ import {
   preloadImages,
 } from './book/assets';
 import { buildBook, spreadPart, type BuiltBook } from './book/buildBook';
-import { createBookViewer, folioAppearance, prefetchBookViewer } from './book/folio';
+import { createBookViewer, folioAppearance, prefetchBookViewer, type ViewMode } from './book/folio';
 import { paintClosing, paintDedication } from './book/paintMatter';
 import { playPageTurn, setAmbientPart, setAudioMuted, unlockAudio } from './book/audio';
 import { Intro } from './components/Intro';
@@ -94,6 +94,7 @@ export default function App() {
   const [built, setBuilt] = useState<BuiltBook | null>(null);
   const [phase, setPhase] = useState<Phase>(bootstrap.meta ? 'choose' : 'error');
   const [pov, setPov] = useState<PovId | null>(null);
+  const [viewMode, setViewMode] = useState<ViewMode>('3d');
   const [progress, setProgress] = useState(4);
   const [view, setView] = useState<FolioState>({ spread: 0, pages: [] });
   const [opened, setOpened] = useState(false);
@@ -200,9 +201,10 @@ export default function App() {
     markOpened(true);
   }, [markOpened]);
 
-  const choosePov = useCallback((next: PovId) => {
+  const choosePov = useCallback((next: PovId, nextView: ViewMode) => {
     performance.mark('book:pov-chosen');
     setPov(next);
+    setViewMode(nextView);
     setProgress(4);
     setLoaderGone(false);
     setPhase('loading');
@@ -296,7 +298,7 @@ export default function App() {
     };
   }, [pov, bootstrap.meta]);
 
-  // Crea el libro 3D cuando las páginas ya están pintadas.
+  // Crea el visor cuando las páginas ya están pintadas.
   useEffect(() => {
     if (!built || !hostRef.current) return;
     let cancelled = false;
@@ -306,11 +308,16 @@ export default function App() {
     const run = async (): Promise<void> => {
       try {
         setProgress((current) => Math.max(current, 82));
-        const viewer = await createBookViewer(host, built, {
-          onChange: handleChange,
-          onTarget: handleTarget,
-          onLayout: handleLayout,
-        });
+        const viewer = await createBookViewer(
+          host,
+          built,
+          {
+            onChange: handleChange,
+            onTarget: handleTarget,
+            onLayout: handleLayout,
+          },
+          viewMode,
+        );
         if (cancelled) {
           viewer.dispose();
           return;
@@ -354,7 +361,7 @@ export default function App() {
         viewerRef.current = null;
       }
     };
-  }, [built, handleChange, handleTarget, handleLayout]);
+  }, [built, viewMode, handleChange, handleTarget, handleLayout]);
 
   // El HUD necesita saber si el libro muestra una página o un pliego para
   // calcular el avance; el visor decide por su propia anchura.
@@ -492,9 +499,9 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey);
   }, [phase, toggleMute, openBook]);
 
-  // En móvil, si la media cae por debajo de 30 FPS, se apagan las sombras.
+  // En móvil 3D, si la media cae por debajo de 30 FPS, se apagan las sombras.
   useEffect(() => {
-    if (!opened || !built?.mobile) return;
+    if (!opened || !built?.mobile || viewMode !== '3d') return;
     let frame = 0;
     let frames = 0;
     let start = performance.now();
@@ -524,7 +531,7 @@ export default function App() {
 
     frame = requestAnimationFrame(sample);
     return () => cancelAnimationFrame(frame);
-  }, [opened, built]);
+  }, [opened, built, viewMode]);
 
   useEffect(
     () => () => {

@@ -14,6 +14,16 @@ export interface ViewerCallbacks {
   onLayout: () => void;
 }
 
+export type ViewMode = '3d' | '2d';
+
+export type ViewerTurn = '3d' | 'flat' | 'instant';
+
+/** El modo 2D nunca usa WebGL; el movimiento reducido manda sobre todo. */
+export function viewerTurn(view: ViewMode, reduced: boolean, webgl: boolean): ViewerTurn {
+  if (reduced) return 'instant';
+  return view === '3d' && webgl ? '3d' : 'flat';
+}
+
 const COVER_VINO = '#4a1620';
 const COVER_GREEN = '#1c4a2e';
 const SURFACE_GREEN = '#0d2b1b';
@@ -91,18 +101,20 @@ export async function createBookViewer(
   host: HTMLElement,
   book: BuiltBook,
   callbacks: ViewerCallbacks,
+  viewMode: ViewMode = '3d',
 ): Promise<FolioViewer> {
   const createFolio = await loadFolio();
   const reduced = prefersReducedMotion();
-  const hardware = !reduced && supportsWebgl2();
-  const flat = !reduced && !hardware ? createFlatTurn(host, book) : null;
+  const hardware = viewMode === '3d' && !reduced && supportsWebgl2();
+  const turn = viewerTurn(viewMode, reduced, hardware);
+  const flat = turn === 'flat' ? createFlatTurn(host, book) : null;
   let shownSpread = 0;
 
   const options: FolioOptions = {
     pages: book.pages,
     firstPageRecto: true,
     mode: 'auto',
-    animate: hardware,
+    animate: turn === '3d',
     controls: false,
     showCount: false,
     labels: {

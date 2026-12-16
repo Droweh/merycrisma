@@ -3,6 +3,7 @@ import {
   chooseHombreAndWaitReady,
   collectErrors,
   expectNoHorizontalOverflow,
+  expectTouchTargets,
   forceNoWebgl,
   labelsKey,
   openPov,
@@ -73,6 +74,8 @@ test.describe('compatibilidad', () => {
     const errors = collectErrors(page);
     await forceNoWebgl(page);
     await openPov(page);
+    await expect(page.locator('[data-view="3d"]')).toBeDisabled();
+    await expect(page.locator('[data-view="2d"]')).toHaveAttribute('aria-pressed', 'true');
     await chooseHombreAndWaitReady(page);
 
     const width = page.viewportSize()?.width ?? 0;
@@ -114,6 +117,33 @@ test.describe('compatibilidad', () => {
       ).length,
     }));
     expect(leftovers).toEqual({ hideLeft: 0, overlayNodes: 0, outsideCanvases: 0 });
+    expect(errors).toEqual([]);
+  });
+
+  test('elige la vista 2D sin usar WebGL', async ({ page }) => {
+    test.setTimeout(120_000);
+    const errors = collectErrors(page);
+    await openPov(page);
+    await expectTouchTargets(page);
+    const choice2d = page.locator('[data-view="2d"]');
+    const choice3d = page.locator('[data-view="3d"]');
+    await choice2d.click();
+    await expect(choice2d).toHaveAttribute('aria-pressed', 'true');
+    await expect(choice3d).toHaveAttribute('aria-pressed', 'false');
+    await chooseHombreAndWaitReady(page);
+
+    const gl = await page.evaluate(() => ({
+      spread: document.querySelector('.postext-folio-spread')?.className ?? '',
+      flipCanvas: document.querySelectorAll('.postext-folio-flip').length,
+    }));
+    expect(gl.spread).not.toContain('is-gl');
+    expect(gl.flipCanvas).toBe(0);
+
+    const beforeOpenKey = labelsKey(await spreadLabels(page));
+    await page.locator('.intro-action').click();
+    await expect(page.locator('.folio-2d-turn')).toHaveCount(1);
+    expect(labelsKey(await spreadLabels(page))).not.toBe(beforeOpenKey);
+    await expect(page.locator('.folio-2d-turn')).toHaveCount(0, { timeout: 5000 });
     expect(errors).toEqual([]);
   });
 

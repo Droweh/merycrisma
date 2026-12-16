@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { BuiltBook } from '../src/book/buildBook';
-import { folioAppearance } from '../src/book/folio';
+import { folioAppearance, viewerTurn } from '../src/book/folio';
 
 const book = { mobile: false, spineCanvas: {} } as unknown as BuiltBook;
 
@@ -20,5 +20,22 @@ describe('folioAppearance', () => {
       color: { hex: '#0d2b1b', model: 'hex' },
     });
     expect(appearance.folio?.lighting?.shadows).toBe(false);
+  });
+});
+
+describe('viewerTurn', () => {
+  it('en 2D nunca usa WebGL aunque esté disponible', () => {
+    expect(viewerTurn('2d', false, true)).toBe('flat');
+    expect(viewerTurn('2d', false, false)).toBe('flat');
+  });
+
+  it('en 3D usa WebGL si existe y cae al giro plano si no', () => {
+    expect(viewerTurn('3d', false, true)).toBe('3d');
+    expect(viewerTurn('3d', false, false)).toBe('flat');
+  });
+
+  it('con movimiento reducido no anima en ningún modo', () => {
+    expect(viewerTurn('3d', true, true)).toBe('instant');
+    expect(viewerTurn('2d', true, true)).toBe('instant');
   });
 });

@@ -1,15 +1,19 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { POV_OPTIONS, type PovId } from '../data/stories';
+import { supportsWebgl2 } from '../book/assets';
+import type { ViewMode } from '../book/folio';
 
 interface PovChoiceProps {
   title: string;
   author: string;
-  onChoose: (pov: PovId) => void;
+  onChoose: (pov: PovId, view: ViewMode) => void;
 }
 
 export function PovChoice({ title, author, onChoose }: PovChoiceProps) {
   const firstOption = useRef<HTMLButtonElement>(null);
   const multiple = POV_OPTIONS.length > 1;
+  const canUse3d = supportsWebgl2();
+  const [view, setView] = useState<ViewMode>(() => (supportsWebgl2() ? '3d' : '2d'));
 
   useEffect(() => {
     firstOption.current?.focus();
@@ -50,6 +54,50 @@ export function PovChoice({ title, author, onChoose }: PovChoiceProps) {
           )}
         </div>
 
+        <div className="mt-8 flex flex-col items-center gap-2">
+          <p id="view-label" className="text-[0.62rem] uppercase tracking-[0.3em] text-gold-300/80">
+            Vista del libro
+          </p>
+          <div
+            className="inline-grid grid-cols-2 gap-1 rounded-sm border border-gold-400/30 bg-wine-950/60 p-1"
+            role="group"
+            aria-labelledby="view-label"
+          >
+            <button
+              type="button"
+              data-view="3d"
+              aria-pressed={view === '3d'}
+              disabled={!canUse3d}
+              onClick={() => setView('3d')}
+              className={`min-h-[44px] rounded-sm px-5 py-2.5 text-[0.64rem] uppercase tracking-[0.22em] transition-colors ${
+                view === '3d'
+                  ? 'bg-gold-400/20 text-cream-50'
+                  : 'text-cream-200/60 hover:text-cream-100 disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:text-cream-200/60'
+              }`}
+            >
+              3D (WebGL)
+            </button>
+            <button
+              type="button"
+              data-view="2d"
+              aria-pressed={view === '2d'}
+              onClick={() => setView('2d')}
+              className={`min-h-[44px] rounded-sm px-5 py-2.5 text-[0.64rem] uppercase tracking-[0.22em] transition-colors ${
+                view === '2d'
+                  ? 'bg-gold-400/20 text-cream-50'
+                  : 'text-cream-200/60 hover:text-cream-100'
+              }`}
+            >
+              2D (sin WebGL)
+            </button>
+          </div>
+          {!canUse3d && (
+            <p className="text-center font-serif text-sm leading-snug text-cream-200/60">
+              Este dispositivo no tiene WebGL2 disponible; se usará la vista 2D.
+            </p>
+          )}
+        </div>
+
         <div
           className={`mt-9 grid gap-3 ${multiple ? 'sm:grid-cols-2' : 'mx-auto w-full max-w-sm'}`}
           role="group"
@@ -61,7 +109,7 @@ export function PovChoice({ title, author, onChoose }: PovChoiceProps) {
               ref={index === 0 ? firstOption : undefined}
               type="button"
               data-pov={option.id}
-              onClick={() => onChoose(option.id)}
+              onClick={() => onChoose(option.id, view)}
               className="pov-option pressable group min-h-[150px] rounded-sm border border-gold-400/35 bg-wine-900/55 px-6 py-6 text-left hover:border-gold-300/75 hover:bg-wine-800/70"
             >
               <span className="font-serif text-2xl text-cream-50 sm:text-3xl">
@@ -80,11 +128,11 @@ export function PovChoice({ title, author, onChoose }: PovChoiceProps) {
           ))}
         </div>
 
-        {multiple && (
-          <p className="mt-8 text-center text-[0.62rem] uppercase tracking-[0.24em] text-cream-200/45">
-            La elección se hace al empezar. Para cambiar de mirada, recarga la página.
-          </p>
-        )}
+        <p className="mt-8 text-center text-[0.62rem] uppercase tracking-[0.24em] text-cream-200/45">
+          {multiple
+            ? 'La mirada y la vista se eligen al empezar. Para cambiarlas, recarga la página.'
+            : 'La vista se elige al empezar. Para cambiarla, recarga la página.'}
+        </p>
       </div>
     </section>
   );

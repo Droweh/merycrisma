@@ -18,9 +18,9 @@ Hecho con React 18, Vite, TypeScript, Three.js y la librería [postext-folio](ht
 
 ## Cómo se lee
 
-- Antes de abrir el libro, elige la mirada (**POV hombre** o **POV mujer**). Cada uno tiene su propia historia.
+- Antes de abrir el libro, elige la vista (**3D (WebGL)** o **2D (sin WebGL)**) y la mirada (**POV hombre** o **POV mujer**). Cada POV tiene su propia historia.
 - Pulsa **Comenzar a leer** o baja con el scroll para abrir la tapa.
-- Arrastra una página por la esquina para pasarla, o desliza con el dedo en el móvil. Cada pase gira la hoja en 3D, con su sombra y su sonido.
+- Arrastra una página por la esquina para pasarla, o desliza con el dedo en el móvil. En 3D la hoja gira con su sombra; en 2D el giro es plano. El sonido de página suena en ambos modos.
 - También puedes usar los botones del HUD, las flechas del teclado, `PageUp`/`PageDown`, `Home` y `End`.
 - `M` silencia o activa el sonido. El estado se recuerda entre visitas.
 - La música ambiental empieza tras el primer gesto (los navegadores no permiten audio automático).
@@ -176,13 +176,13 @@ Si prefieres publicar en otro sitio, `npm run build` genera una carpeta `dist/` 
 - `src/book/buildBook.ts`: convierte los datos del libro en canvases de 1024×1448 (768×1086 en móvil) y calcula la parte visible del pliego.
 - `src/book/paintPage.ts`: tipografía, justificación, capitulares, portadillas de parte, fotos, citas y números de página.
 - `src/book/paintMatter.ts`: tapa, lomo, guardas, dedicatoria con máquina de escribir y partículas del final.
-- `src/book/folio.ts`: monta el visor 3D con postext-folio, precarga su chunk al elegir POV y usa un único import dinámico para no engordar el bundle.
-- `src/book/flatTurn.ts`: giro plano 2D para equipos sin WebGL2 compatible.
+- `src/book/folio.ts`: monta el visor con postext-folio en 3D (WebGL) o 2D, precarga su chunk al elegir POV y usa un único import dinámico para no engordar el bundle.
+- `src/book/flatTurn.ts`: giro plano para la vista 2D y para equipos sin WebGL2 compatible.
 - `src/book/audio.ts`: Howler.js con carga diferida tras el primer gesto, dos ambientes con fundido cruzado según la parte y silencio persistente.
 - `src/index.css`: estilos globales, HUD vino/verde, zonas seguras iOS, respaldo `100vh`/`100dvh` y reglas de movimiento reducido.
-- `src/components/PovChoice.tsx`: antesala para elegir la mirada.
+- `src/components/PovChoice.tsx`: antesala para elegir la vista y la mirada.
 
-El libro se pinta una vez y se reutiliza como textura; no se repinta en cada fotograma. La elección de mirada se hace antes de descargar sus imágenes y de montar WebGL; el chunk del visor se empieza a pedir en cuanto se elige POV y Howler/audio solo tras el primer gesto. En móvil se usan canvas a media resolución (768×1086) y una página a la vez por debajo de 560 px; si la media baja de 30 FPS, se desactivan las sombras complejas. Sin WebGL2 compatible se usa un giro plano 2D y, con `prefers-reduced-motion`, las páginas se muestran en HTML, el giro se desactiva y las animaciones se saltan a su estado final.
+El libro se pinta una vez y se reutiliza como textura; no se repinta en cada fotograma. La elección de vista y mirada se hace antes de descargar sus imágenes y de montar WebGL; el chunk del visor se empieza a pedir en cuanto se elige POV y Howler/audio solo tras el primer gesto. La vista 2D no crea renderer WebGL y usa las páginas DOM con el giro plano; si se elige 3D sin WebGL2 compatible, cae automáticamente a 2D. En móvil se usan canvas a media resolución (768×1086) y una página a la vez por debajo de 560 px; si la media baja de 30 FPS en 3D, se desactivan las sombras complejas. Con `prefers-reduced-motion`, las páginas se muestran en HTML, el giro se desactiva y las animaciones se saltan a su estado final.
 
 ## Límites conocidos
 
@@ -191,9 +191,10 @@ El libro se pinta una vez y se reutiliza como textura; no se repinta en cada fot
 - La tapa se abre al pasar un umbral del scroll o al pulsar «Comenzar»; no es una animación arrastrada fotograma a fotograma.
 - La música necesita un primer gesto del lector.
 - Las fotos y la música se cargan desde `public/`; si cambias de nombre un archivo, actualiza la ruta.
-- Para cambiar de POV hay que recargar la página y elegir la otra mirada.
+- Para cambiar de POV o de vista (3D/2D) hay que recargar la página y elegir de nuevo.
 - La ficha (portada, dedicatoria y contraportada) es común a los dos POV. Solo cambia la historia.
-- La animación del pase es el giro 3D de la hoja que dibuja `postext-folio`, no una animación del texto de cada página.
+- La animación del pase es el giro 3D de la hoja que dibuja `postext-folio` (o el giro plano en 2D), no una animación del texto de cada página.
+- La vista 2D no usa WebGL, pero sigue descargando el chunk del visor porque `postext-folio` incluye `three.js` en el mismo módulo.
 - Playwright WebKit aproxima Safari, pero no reproduce el hardware, el audio ni la barra de iOS: las comprobaciones reales se hacen con [docs/ios-safari-checklist.md](docs/ios-safari-checklist.md).
 - Los presupuestos de rendimiento E2E usan CPU 4× y red lenta con umbrales holgados para CI sin GPU; detectan bloqueos o regresiones grandes, no miden FPS en un dispositivo concreto.
 
