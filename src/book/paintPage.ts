@@ -284,6 +284,40 @@ function drawTextPage(
   drawPageNumber(ctx, context.pageNumber);
 }
 
+export interface FittedQuoteAttribution {
+  lines: string[];
+  size: number;
+  spacing: number;
+  lineHeight: number;
+}
+
+export function fitQuoteAttribution(
+  attribution: string,
+  measure: (text: string, size: number, spacing: number) => number,
+): FittedQuoteAttribution | null {
+  const text = attribution.toUpperCase();
+  for (const size of [19, 17, 15, 13]) {
+    const spacing = (size * 2.8) / 19;
+    const lines = wrapPlainText(text, 760, (line) => measure(line, size, spacing));
+    if (lines.length <= 2) {
+      return { lines, size, spacing, lineHeight: Math.round(size * 1.4) };
+    }
+  }
+  return null;
+}
+
+function measureSpacedText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  spacing: number,
+): number {
+  const chars = [...text];
+  return (
+    chars.reduce((sum, char) => sum + ctx.measureText(char).width, 0) +
+    spacing * Math.max(0, chars.length - 1)
+  );
+}
+
 function drawQuotePage(
   canvas: HTMLCanvasElement,
   page: QuotePageData,
@@ -299,11 +333,26 @@ function drawQuotePage(
     drawRunningHeader(ctx, context.chapterTitle);
   }
 
+  const attribution = page.attribution
+    ? fitQuoteAttribution(page.attribution, (text, size, spacing) => {
+        ctx.font = font(size, 500);
+        return measureSpacedText(ctx, text, spacing);
+      })
+    : null;
+  if (page.attribution && !attribution) {
+    throw new PageOverflowError(
+      `La atribución de la cita de la página ${context.pageNumber} ("${context.chapterTitle}") es demasiado larga. Acórtala en el archivo .md de la historia.`,
+    );
+  }
+  const extraAttributionHeight = attribution
+    ? Math.max(0, attribution.lines.length - 1) * attribution.lineHeight
+    : 0;
+
   // La cita se coloca ópticamente en el centro de la caja de texto. El
   // presupuesto descuenta la sangría superior y el pie (ornamento y firma)
   // para que una cita larga no invada el número de página.
   const quoteTop = 120;
-  const availableHeight = PAGE_BOTTOM - top - quoteTop - 80;
+  const availableHeight = PAGE_BOTTOM - top - quoteTop - 80 - extraAttributionHeight;
   const sizes = [46, 43, 40, 37, 34, 31];
   let lines: string[] = [];
   let chosen = 31;
@@ -342,10 +391,14 @@ function drawQuotePage(
   }
 
   drawOrnament(ctx, PAGE_WIDTH / 2, y + 18, 120);
-  if (page.attribution) {
+  if (attribution) {
     ctx.fillStyle = GOLD;
-    ctx.font = font(19, 500);
-    drawSpacedText(ctx, page.attribution.toUpperCase(), PAGE_WIDTH / 2, y + 58, 2.8);
+    ctx.font = font(attribution.size, 500);
+    let attributionY = y + 58;
+    for (const line of attribution.lines) {
+      drawSpacedText(ctx, line, PAGE_WIDTH / 2, attributionY, attribution.spacing);
+      attributionY += attribution.lineHeight;
+    }
   }
 
   drawPageNumber(ctx, context.pageNumber);
@@ -536,14 +589,46 @@ export function paintBlankPage(canvas: HTMLCanvasElement): void {
   drawOrnament(ctx, PAGE_WIDTH / 2, PAGE_HEIGHT / 2, 70);
 }
 
+export interface FittedPartTitle {
+  lines: string[];
+  size: number;
+  lineHeight: number;
+}
+
+export function fitPartTitle(
+  title: string,
+  measure: (text: string, size: number) => number,
+): FittedPartTitle | null {
+  for (const size of [82, 70, 58, 48, 40]) {
+    const lines = wrapPlainText(title, 780, (line) => measure(line, size));
+    const lineHeight = Math.round(size * 1.12);
+    if (lines.length <= 3 && lines.length * lineHeight <= 160) {
+      return { lines, size, lineHeight };
+    }
+  }
+  return null;
+}
+
 /** Portadilla de una parte: mismo papel y tinta que el resto del interior. */
 export function paintPartPage(canvas: HTMLCanvasElement, title: string): void {
   const ctx = prepareCanvas(canvas);
   paintPaper(ctx);
   drawOrnament(ctx, PAGE_WIDTH / 2, 650, 190);
+  const fitted = fitPartTitle(title, (text, size) => {
+    ctx.font = font(size, 500);
+    return ctx.measureText(text).width;
+  });
+  if (!fitted) {
+    throw new PageOverflowError(
+      `El título de la parte «${title}» es demasiado largo. Acórtalo en el archivo .md de la historia.`,
+    );
+  }
   ctx.textAlign = 'center';
   ctx.fillStyle = INK;
-  ctx.font = font(82, 500);
-  ctx.fillText(title, PAGE_WIDTH / 2, 770);
+  ctx.font = font(fitted.size, 500);
+  const firstY = 770 - ((fitted.lines.length - 1) * fitted.lineHeight) / 2;
+  fitted.lines.forEach((line, index) => {
+    ctx.fillText(line, PAGE_WIDTH / 2, firstY + index * fitted.lineHeight);
+  });
   drawOrnament(ctx, PAGE_WIDTH / 2, 850, 190);
 }

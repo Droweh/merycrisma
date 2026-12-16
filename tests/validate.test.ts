@@ -70,6 +70,15 @@ describe('parseBookData', () => {
     expect(parsed.signature).toBe('Con cariño');
   });
 
+  it('rechaza una imagen sin ruta', () => {
+    expect(() =>
+      parseBookData({
+        ...valid,
+        chapters: [{ title: 'Uno', pages: [{ type: 'image', src: '   ' }] }],
+      }),
+    ).toThrow(/src/);
+  });
+
   it('rechaza un tipo de página desconocido', () => {
     expect(() =>
       parseBookData({

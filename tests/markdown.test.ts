@@ -72,16 +72,10 @@ describe('parseStoryMarkdown', () => {
     expect(chapters[0].pages).toEqual([{ type: 'text', content: 'Texto.' }]);
   });
 
-  it('acepta una imagen de apertura sin ruta como no disponible', () => {
-    const chapters = parseStoryMarkdown(
-      '![Retrato]()\n\n# Uno\n\nTexto.',
-      'prueba.md',
-    );
-    expect(chapters[0].openingImage).toMatchObject({
-      type: 'image',
-      src: '',
-      alt: 'Retrato',
-    });
+  it('rechaza una imagen de apertura sin ruta', () => {
+    expect(() =>
+      parseStoryMarkdown('![Retrato]()\n\n# Uno\n\nTexto.', 'prueba.md'),
+    ).toThrow(/imagen de apertura/);
   });
 
   it('asigna los capítulos a la parte abierta con ## y no la cuenta como capítulo', () => {

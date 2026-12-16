@@ -37,6 +37,16 @@ test.describe('humo del libro', () => {
 
     await page.locator('[data-pov="hombre"]').click();
     await waitForReady(page);
+    expect(
+      requests.some((url) => url.endsWith('/images/hombre-retrato.webp')),
+      'la ilustración de apertura se carga al elegir POV',
+    ).toBe(true);
+    const expectedCanvasWidth = testInfo.project.name.endsWith('-desktop') ? 1024 : 768;
+    const canvasWidth = await page
+      .locator('.postext-folio-page canvas')
+      .first()
+      .evaluate((canvas) => (canvas as HTMLCanvasElement).width);
+    expect(canvasWidth, 'canvas móvil en tablets y teléfonos').toBe(expectedCanvasWidth);
     await expectNoHorizontalOverflow(page, 'libro listo');
 
     const marks = await page.evaluate(() =>

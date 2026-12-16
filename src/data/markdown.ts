@@ -5,7 +5,7 @@ class StoryMarkdownError extends Error {}
 const CHAPTER = /^#\s+(.+?)\s*#*\s*$/;
 const PART = /^##\s+(.+?)\s*#*\s*$/;
 const ANY_HEADING = /^#{1,6}\s+/;
-const IMAGE = /^!\[([^\]]*)\]\(([^)\s]*)(?:\s+(?:"([^"]*)"|'([^']*)'))?\)$/;
+const IMAGE = /^!\[([^\]]*)\]\(([^)\s]+)(?:\s+(?:"([^"]*)"|'([^']*)'))?\)$/;
 const ATTRIBUTION = /^(?:—|–|--)\s*(.+)$/;
 
 function fail(file: string, line: number, message: string): never {

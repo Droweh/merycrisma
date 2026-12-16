@@ -14,8 +14,6 @@ export type MatterKind =
 
 export interface MatterPage {
   kind: MatterKind;
-  /** En los blancos, por qué están ahí (para el alt y las pruebas). */
-  blankFor?: 'chapter' | 'parity';
   /** Parte a la que pertenece la página, si el libro está dividido en partes. */
   part?: string;
 }
@@ -52,13 +50,8 @@ export interface PagePlan {
   contentCount: number;
 }
 
-const matter = (
-  kind: MatterKind,
-  blankFor?: MatterPage['blankFor'],
-  part?: string,
-): MatterPage => ({
+const matter = (kind: MatterKind, part?: string): MatterPage => ({
   kind,
-  ...(blankFor ? { blankFor } : {}),
   ...(part ? { part } : {}),
 });
 
@@ -76,7 +69,7 @@ export function planPages(data: BookData): PagePlan {
   for (let chapterIndex = 0; chapterIndex < data.chapters.length; chapterIndex += 1) {
     const chapter = data.chapters[chapterIndex];
     if (chapter.part && chapter.part !== currentPart) {
-      if (pages.length % 2 === 1) pages.push(matter('blank', 'chapter', currentPart));
+      if (pages.length % 2 === 1) pages.push(matter('blank', currentPart));
       pages.push({ kind: 'part', title: chapter.part });
       currentPart = chapter.part;
     }
@@ -90,7 +83,7 @@ export function planPages(data: BookData): PagePlan {
               chapterIndex,
               ...(chapter.part ? { part: chapter.part } : {}),
             }
-          : matter('blank', 'chapter', currentPart),
+          : matter('blank', currentPart),
       );
     }
 
@@ -113,9 +106,9 @@ export function planPages(data: BookData): PagePlan {
 
   // La página de cierre va en recto; después se añade un blanco si hace falta
   // para que, con las dos tapas finales, el total quede par.
-  if (pages.length % 2 === 1) pages.push(matter('blank', 'parity'));
+  if (pages.length % 2 === 1) pages.push(matter('blank'));
   pages.push(matter('closing'));
-  if ((pages.length + 2) % 2 === 1) pages.push(matter('blank', 'parity'));
+  if ((pages.length + 2) % 2 === 1) pages.push(matter('blank'));
   pages.push(matter('insideBack'), matter('backCover'));
 
   return { pages, contentCount };

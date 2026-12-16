@@ -120,6 +120,22 @@ test.describe('compatibilidad', () => {
     expect(errors).toEqual([]);
   });
 
+  test('teléfono apaisado usa canvas móvil', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'webkit-iphone', 'Solo en el proyecto iPhone');
+    test.setTimeout(120_000);
+    const errors = collectErrors(page);
+    await page.setViewportSize({ width: 844, height: 390 });
+    await forceNoWebgl(page);
+    await openPov(page);
+    await chooseHombreAndWaitReady(page);
+    const canvasWidth = await page
+      .locator('.postext-folio-page canvas')
+      .first()
+      .evaluate((canvas) => (canvas as HTMLCanvasElement).width);
+    expect(canvasWidth, 'canvas móvil en teléfono apaisado').toBe(768);
+    expect(errors).toEqual([]);
+  });
+
   test('elige la vista 2D sin usar WebGL', async ({ page }) => {
     test.setTimeout(120_000);
     const errors = collectErrors(page);

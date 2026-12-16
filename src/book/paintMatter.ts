@@ -391,14 +391,9 @@ export function paintDedication(
     chosenSize = size;
     if (candidate.height <= available) break;
   }
-  if (!chosen) {
+  if (!chosen || chosen.height > available) {
     throw new PageOverflowError(
       'La dedicatoria no cabe en una página. Acórtala en src/data/book.json.',
-    );
-  }
-  if (chosen.height > available) {
-    throw new PageOverflowError(
-      'La dedicatoria es demasiado larga para una página. Acórtala en src/data/book.json.',
     );
   }
 

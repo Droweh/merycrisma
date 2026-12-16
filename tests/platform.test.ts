@@ -1,12 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import book from '../src/data/book.json';
 import hombre from '../src/data/historias/hombre.md?raw';
 import mujer from '../src/data/historias/mujer.md?raw';
 import { parseStoryMarkdown } from '../src/data/markdown';
 import { parseBookData, parseBookMeta } from '../src/data/validate';
+import { isMobileViewport } from '../src/book/assets';
 import { planPages } from '../src/book/plan';
 import {
   MOBILE_PAGE_HEIGHT,
@@ -50,13 +51,33 @@ describe('compatibilidad iOS Safari', () => {
   it('todas las imágenes de las historias existen en public/', () => {
     const missing: string[] = [];
     for (const [, source, file] of stories) {
-      const matches = [...source.matchAll(/!\[[^\]]*\]\((\/images\/[^)\s"]+)(?:\s+"[^"]*")?\)/g)];
-      for (const match of matches) {
-        const publicPath = path.join(root, 'public', match[1].replace(/^\/+/, ''));
-        if (!fs.existsSync(publicPath)) missing.push(`${file}: ${match[1]}`);
+      for (const chapter of parseStoryMarkdown(source, file)) {
+        const sources = [
+          ...(chapter.openingImage ? [chapter.openingImage.src] : []),
+          ...chapter.pages.flatMap((page) => (page.type === 'image' ? [page.src] : [])),
+        ];
+        for (const src of sources) {
+          if (!src.startsWith('/images/')) {
+            missing.push(`${file}: ruta fuera de /images/ (${src || '(vacía)'})`);
+            continue;
+          }
+          const publicPath = path.join(root, 'public', src.replace(/^\/+/, ''));
+          if (!fs.existsSync(publicPath)) missing.push(`${file}: ${src}`);
+        }
       }
     }
     expect(missing).toEqual([]);
+  });
+});
+
+describe('dispositivos táctiles', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('trata tablets y teléfonos apaisados como móviles', () => {
+    const matchMedia = vi.fn().mockReturnValue({ matches: true });
+    vi.stubGlobal('window', { matchMedia });
+    expect(isMobileViewport()).toBe(true);
+    expect(matchMedia).toHaveBeenCalledWith('(max-width: 1023px), (pointer: coarse)');
   });
 });
 

@@ -2,7 +2,7 @@
 
 <!-- Las páginas están separadas por ---. Mueve los cortes si quieres otro ritmo. -->
 
-![Retrato de Demetrio, el escriba]()
+![Retrato de Demetrio, el escriba](/images/hombre-retrato.webp)
 
 # Las manos
 

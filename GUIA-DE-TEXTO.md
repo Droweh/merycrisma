@@ -60,6 +60,7 @@ Cada archivo de historia es Markdown, pero solo se usan unas pocas marcas. No ha
 - La portadilla no cuenta como capítulo ni altera la numeración romana de los capítulos.
 - En la portadilla y en toda su parte el HUD, el fondo de la escena, el marco del libro y las capitulares de capítulo se tiñen de verde, y suena la música verde; al volver a la parte anterior o llegar al cierre recuperan el vino y la música original. Las páginas interiores conservan siempre el papel crema.
 - No hace falta repetir `##` en cada capítulo de la misma parte: solo cuando empiece otra parte.
+- El título de la parte se reduce y reparte en hasta tres líneas; si aun así no cabe, la app avisa y pide acortarlo.
 
 ### Página
 
@@ -92,6 +93,7 @@ Segunda página.
 - Todas las líneas de la página deben empezar por `>`.
 - La cita ocupa la página entera: no mezcles texto normal ni imágenes en esa página.
 - La última línea que empieza por una raya (`—`, `–` o `--`) se convierte en la atribución y se muestra en mayúsculas. Un guion normal (`-`) no se reconoce.
+- La atribución se reduce y reparte en hasta dos líneas; si aun así no cabe, la app avisa y pide acortarla.
 - Es una página de respiro: una o tres frases cortas, no un párrafo largo.
 - Si necesitas dos párrafos dentro de la cita, la app los une; no cuentes con un hueco visible.
 
@@ -285,7 +287,7 @@ Las cifras son caracteres **contando espacios**. En español, 100 caracteres son
 3. Repite con la otra mirada.
 4. Estrecha la ventana o usa el móvil: en pantallas pequeñas se ve una página a la vez.
 5. Si la app avisa de que una página no cabe, busca el capítulo y la página que indica y divide el texto con `---` en una pausa natural.
-6. Antes de regalar, busca en `book.json` y en las dos historias los textos entre corchetes (`[`), `Tu nombre` y las rutas de ejemplo (`foto-ejemplo.svg`), y sustitúyelos.
+6. Antes de regalar, busca en `book.json` y en las dos historias los textos entre corchetes (`[`), `Tu nombre` y las rutas de ejemplo que no correspondan a tus fotos, y sustitúyelos.
 
 No hace falta que cambies React ni el CSS para escribir la historia. Si editas el código, `npm run test` valida las dos plantillas y `npm run build` comprueba que todo compila.
 

@@ -37,6 +37,7 @@ function pageAt(value: unknown, path: string, source: string): PageData {
     }
     case 'image': {
       const src = stringAt(raw.src, `${path}.src`, source)!;
+      if (!src.trim()) fail(source, `${path}.src`, 'no puede estar vacío');
       return {
         type: 'image',
         src,
